@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Smart Agro Connect</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-brand">
+      <span class="brand-icon">🌾</span>
+      Smart <span>Agro</span> Connect
+    </a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html" class="active">Admin Panel</a></li>
+      <li><a href="products.html">Marketplace</a></li>
+    </ul>
+    <div class="nav-actions">
+      <span style="color:rgba(255,255,255,0.7);font-size:0.85rem;">🔐 Admin</span>
+      <button onclick="logoutUser()" class="btn btn-outline btn-sm" style="color:#74c69d;border-color:#74c69d;">Logout</button>
+    </div>
+    <button class="hamburger"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu">
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="products.html">🛒 Marketplace</a>
+    <a href="index.html">🏠 Home</a>
+    <a href="javascript:void(0)" onclick="logoutUser()">🚪 Logout</a>
+  </div>
+</nav>
+
+<!-- ── DASHBOARD LAYOUT ── -->
+<div class="dashboard-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user-name">Admin</div>
+      <div class="sidebar-user-role">🔐 Super Admin</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="active" id="navOverview">
+        <span class="nav-icon">📊</span> Overview
+      </a>
+      <a href="#usersTab" id="navUsers"
+         onclick="event.preventDefault();showAdminTab('users')">
+        <span class="nav-icon">👥</span> All Users
+      </a>
+      <a href="#productsTab" id="navProducts"
+         onclick="event.preventDefault();showAdminTab('products')">
+        <span class="nav-icon">📦</span> All Products
+      </a>
+      <a href="#ordersTab" id="navOrders"
+         onclick="event.preventDefault();showAdminTab('orders')">
+        <span class="nav-icon">📋</span> All Orders
+      </a>
+      <a href="#promosTab" id="navPromos"
+         onclick="event.preventDefault();showAdminTab('promos')">
+        <span class="nav-icon">🏷</span> Promo Codes
+      </a>
+      <div class="sidebar-divider"></div>
+      <a href="products.html"><span class="nav-icon">🛒</span> Marketplace</a>
+      <a href="javascript:void(0)" onclick="logoutUser()"><span class="nav-icon">🚪</span> Logout</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dashboard-content">
+
+    <!-- Header -->
+    <div class="dashboard-header">
+      <h1>Admin Dashboard 🔐</h1>
+      <p id="adminDate">Loading…</p>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="grid-4 mb-32" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-icon green">👥</div>
+        <div>
+          <div class="stat-number" id="totalUsers">0</div>
+          <div class="stat-label">Total Users</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold">📦</div>
+        <div>
+          <div class="stat-number" id="totalProducts">0</div>
+          <div class="stat-label">Total Products</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon brown">📋</div>
+        <div>
+          <div class="stat-number" id="totalOrders">0</div>
+          <div class="stat-label">Total Orders</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">💰</div>
+        <div>
+          <div class="stat-number" id="totalRevenue">₹4.2L</div>
+          <div class="stat-label">Platform Revenue</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-stats Row -->
+    <div class="grid-3 mb-32">
+      <div class="stat-card">
+        <div class="stat-icon green">👨‍🌾</div>
+        <div>
+          <div class="stat-number" id="registeredFarmers">0</div>
+          <div class="stat-label">Registered Farmers</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold">🛒</div>
+        <div>
+          <div class="stat-number" id="registeredConsumers">0</div>
+          <div class="stat-label">Registered Consumers</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">✅</div>
+        <div>
+          <div class="stat-number">94.2%</div>
+          <div class="stat-label">Order Success Rate</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Content Sections -->
+
+    <!-- ALL USERS TABLE -->
+    <div id="usersTab" class="table-wrap mb-32">
+      <div class="table-head">
+        <h3>All Users</h3>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input type="text" id="userSearch" class="form-control" placeholder="Search users…"
+            style="width:200px;padding:7px 12px;font-size:0.85rem;" oninput="filterTable('userSearch','usersTableBody',0)" />
+          <span class="badge-tag badge-green">1,247 Total</span>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Role</th>
+              <th>Location</th>
+              <th>Joined</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALL PRODUCTS TABLE -->
+    <div id="productsTab" class="table-wrap mb-32">
+      <div class="table-head">
+        <h3>All Products</h3>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input type="text" id="productSearch" class="form-control" placeholder="Search products…"
+            style="width:200px;padding:7px 12px;font-size:0.85rem;" oninput="filterTable('productSearch','productsAdminBody',0)" />
+          <span class="badge-tag badge-gold">8,534 Total</span>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Qty</th>
+              <th>Farmer</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="productsAdminBody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALL ORDERS TABLE -->
+    <div id="ordersTab" class="table-wrap mb-32">
+      <div class="table-head">
+        <h3>All Orders</h3>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <select class="filter-select" id="orderStatusFilter" onchange="filterOrdersByStatus()">
+            <option value="all">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="processing">Processing</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <span class="badge-tag badge-blue">3,891 Total</span>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Consumer</th>
+              <th>Products</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ordersAdminBody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PROMO CODES -->
+    <div id="promosTab" class="table-wrap mb-32">
+      <div class="table-head">
+        <h3>Promo Codes</h3>
+        <span class="badge-tag badge-green" id="promoCountBadge">0 Active</span>
+      </div>
+      <div style="padding:20px 24px;border-bottom:1px solid var(--cream-dark);">
+        <form id="promoForm" style="display:grid;grid-template-columns:1fr 180px auto;gap:10px;align-items:end;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" for="promoCodeInput">Promo Code</label>
+            <input id="promoCodeInput" class="form-control" maxlength="20" placeholder="e.g. AGRO20" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" for="promoDiscountInput">Discount %</label>
+            <input id="promoDiscountInput" class="form-control" type="number" min="1" max="90" placeholder="10" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Add Promo</button>
+        </form>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Discount</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="promoAdminBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Suspend User Modal -->
+<div class="modal-overlay" id="suspendModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Suspend User</h3>
+      <button class="modal-close">✕</button>
+    </div>
+    <p>Are you sure you want to suspend <strong id="suspendUserName">this user</strong>? They will lose access to the platform.</p>
+    <div style="display:flex;gap:12px;margin-top:24px;justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeModal('suspendModal')">Cancel</button>
+      <button class="btn btn-danger" id="confirmSuspend">Suspend User</button>
+    </div>
+  </div>
+</div>
+
+<!-- Remove Product Modal -->
+<div class="modal-overlay" id="removeProductModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Remove Product</h3>
+      <button class="modal-close">✕</button>
+    </div>
+    <p>Remove this product from the marketplace? This cannot be undone.</p>
+    <div style="display:flex;gap:12px;margin-top:24px;justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeModal('removeProductModal')">Cancel</button>
+      <button class="btn btn-danger" id="confirmRemoveProduct">Remove</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+
+<script src="api.js"></script>
+<script src="main.js"></script>
+<script>
+  function formatCompactNumber(value) {
+    return Number(value || 0).toLocaleString('en-IN');
+  }
+
+  async function refreshAdminStats() {
+    if (typeof api === 'undefined') return;
+    try {
+      const stats = await api.getDashboardStats();
+      const totalUsersEl = document.getElementById('totalUsers');
+      const totalProductsEl = document.getElementById('totalProducts');
+      const totalOrdersEl = document.getElementById('totalOrders');
+      const farmersEl = document.getElementById('registeredFarmers');
+      const consumersEl = document.getElementById('registeredConsumers');
+
+      if (totalUsersEl) totalUsersEl.textContent = formatCompactNumber(stats.totalUsers);
+      if (totalProductsEl) totalProductsEl.textContent = formatCompactNumber(stats.totalProducts);
+      if (totalOrdersEl) totalOrdersEl.textContent = formatCompactNumber(stats.totalOrders);
+      if (farmersEl) farmersEl.textContent = formatCompactNumber(stats.registeredFarmers);
+      if (consumersEl) consumersEl.textContent = formatCompactNumber(stats.registeredConsumers);
+    } catch (_error) {
+      // Keep existing values when backend is temporarily unreachable.
+    }
+  }
+
+  let ADMIN_USERS = [];
+  let ADMIN_PRODUCTS = [];
+  let ADMIN_ORDERS = [];
+  let ADMIN_PROMOS = [];
+
+  const statusBadge = {
+    active:     '<span class="badge-tag badge-green">Active</span>',
+    suspended:  '<span class="badge-tag badge-red">Suspended</span>',
+    inactive:   '<span class="badge-tag badge-red">Inactive</span>',
+    farmer:     '<span class="badge-tag badge-green">Farmer</span>',
+    consumer:   '<span class="badge-tag badge-blue">Consumer</span>',
+    delivered:  '<span class="badge-tag badge-green">Delivered</span>',
+    processing: '<span class="badge-tag badge-blue">Processing</span>',
+    pending:    '<span class="badge-tag badge-gold">Pending</span>',
+    cancelled:  '<span class="badge-tag badge-red">Cancelled</span>',
+  };
+
+  document.addEventListener('DOMContentLoaded', async function () {
+    document.getElementById('adminDate').textContent =
+      'Today — ' + new Date().toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+    if (typeof syncAuthSession === 'function') {
+      await syncAuthSession();
+    }
+
+    const user = getCurrentUser();
+    if (!user || String(user.role || '').toLowerCase() !== 'admin' || !localStorage.getItem('sac_token')) {
+      showToast('Please login as admin to access the dashboard.', 'error');
+      setTimeout(() => window.location.href = 'login.html', 700);
+      return;
+    }
+
+    initModals();
+    setupSuspendConfirm();
+    setupRemoveProductConfirm();
+
+    await refreshAdminStats();
+    await refreshAdminTables();
+    setupPromoForm();
+    setInterval(refreshAdminStats, 10000);
+    setInterval(refreshAdminTables, 15000);
+  });
+
+  function formatDateTime(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+    } catch (_e) { return String(iso); }
+  }
+
+  async function refreshAdminTables() {
+    if (typeof api === 'undefined') return;
+
+    // USERS (admin-only)
+    try {
+      const users = await api.getUsers();
+      ADMIN_USERS = (Array.isArray(users) ? users : []).map(u => ({
+        id: u.id,
+        name: u.name,
+        phone: u.phone,
+        role: u.role,
+        location: u.location,
+        joined: formatDateTime(u.created_at),
+        status: 'active'
+      }));
+      renderUsersTable(ADMIN_USERS);
+    } catch (error) {
+      showToast(error.message || 'Failed to fetch users.', 'error');
+    }
+
+    // PRODUCTS (admin-only endpoint)
+    try {
+      const products = await api.getAdminProducts();
+      ADMIN_PRODUCTS = (Array.isArray(products) ? products : []).map(p => ({
+        ...p,
+        status: Number(p.is_active) === 1 ? 'active' : 'inactive'
+      }));
+      renderProductsTable(ADMIN_PRODUCTS);
+    } catch (error) {
+      showToast(error.message || 'Failed to fetch products.', 'error');
+    }
+
+    // ORDERS (admin sees all)
+    try {
+      const orders = await api.getOrders();
+      ADMIN_ORDERS = (Array.isArray(orders) ? orders : []).map(o => ({
+        id: o.order_code,
+        consumer: o.customer_name,
+        products: o.products || '—',
+        amount: Number(o.total || 0),
+        date: formatDateTime(o.created_at),
+        status: String(o.status || 'pending').toLowerCase()
+      }));
+      renderOrdersTable(ADMIN_ORDERS);
+    } catch (error) {
+      showToast(error.message || 'Failed to fetch orders.', 'error');
+    }
+
+    // PROMOS (admin-managed)
+    try {
+      const promos = await api.getAdminPromoCodes();
+      ADMIN_PROMOS = Array.isArray(promos) ? promos : [];
+      renderPromoTable(ADMIN_PROMOS);
+    } catch (error) {
+      showToast(error.message || 'Failed to fetch promo codes.', 'error');
+    }
+  }
+
+  function renderUsersTable(users) {
+    const tbody = document.getElementById('usersTableBody');
+    tbody.innerHTML = users.map((u, i) => `
+      <tr data-row>
+        <td>${i + 1}</td>
+        <td><strong>${u.name}</strong></td>
+        <td>${u.phone}</td>
+        <td>${statusBadge[u.role] || u.role}</td>
+        <td>${u.location}</td>
+        <td>${u.joined}</td>
+        <td>${statusBadge[u.status] || u.status}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="viewUser(${u.id})" style="margin-right:4px;">View</button>
+          ${u.status === 'active'
+            ? `<button class="btn btn-danger btn-sm" onclick="openSuspendModal('${u.name}',${u.id})">Suspend</button>`
+            : `<button class="btn btn-primary btn-sm" onclick="reactivateUser(${u.id})">Reactivate</button>`
+          }
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderProductsTable(products) {
+    const tbody = document.getElementById('productsAdminBody');
+    tbody.innerHTML = products.map((p, i) => `
+      <tr data-row>
+        <td>${i + 1}</td>
+        <td>${p.emoji} <strong>${p.name}</strong></td>
+        <td><span class="badge-tag badge-green" style="text-transform:capitalize;">${p.category}</span></td>
+        <td>₹${p.price}/${p.unit}</td>
+        <td>${p.qty} ${p.unit}</td>
+        <td>${p.seller}</td>
+        <td>${statusBadge[p.status]}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" style="margin-right:4px;" onclick="editProduct(${p.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="openRemoveProductModal(${p.id})">Remove</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderOrdersTable(orders) {
+    const tbody = document.getElementById('ordersAdminBody');
+    tbody.innerHTML = orders.map(o => `
+      <tr data-status="${o.status}">
+        <td><code style="font-size:0.78rem;background:var(--cream);padding:2px 6px;border-radius:4px;">${o.id}</code></td>
+        <td>${o.consumer}</td>
+        <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.products}</td>
+        <td><strong>₹${o.amount}</strong></td>
+        <td>${o.date}</td>
+        <td>${statusBadge[o.status]}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="viewOrder('${o.id}')">View</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function filterTable(searchId, tbodyId, colIndex) {
+    const query = document.getElementById(searchId).value.toLowerCase();
+    const rows  = document.getElementById(tbodyId).querySelectorAll('tr[data-row]');
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(query) ? '' : 'none';
+    });
+  }
+
+  function filterOrdersByStatus() {
+    const val  = document.getElementById('orderStatusFilter').value;
+    const rows = document.getElementById('ordersAdminBody').querySelectorAll('tr');
+    rows.forEach(row => {
+      row.style.display = (val === 'all' || row.dataset.status === val) ? '' : 'none';
+    });
+  }
+
+  function showAdminTab(tab) {
+    // highlight sidebar
+    ['navUsers','navProducts','navOrders','navPromos'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    });
+    const navMap = { users:'navUsers', products:'navProducts', orders:'navOrders', promos:'navPromos' };
+    if (navMap[tab]) document.getElementById(navMap[tab]).classList.add('active');
+    // Scroll to section
+    const sectionMap = { users:'usersTab', products:'productsTab', orders:'ordersTab', promos:'promosTab' };
+    const el = document.getElementById(sectionMap[tab]);
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function renderPromoTable(promos) {
+    const tbody = document.getElementById('promoAdminBody');
+    const badge = document.getElementById('promoCountBadge');
+    if (!tbody) return;
+    const activeCount = (Array.isArray(promos) ? promos : []).filter(p => Number(p.isActive) === 1).length;
+    if (badge) badge.textContent = activeCount + ' Active';
+    tbody.innerHTML = (Array.isArray(promos) ? promos : []).map(p => `
+      <tr data-row>
+        <td><strong>${p.code}</strong></td>
+        <td>${p.discountPercent}%</td>
+        <td>${Number(p.isActive) === 1 ? '<span class="badge-tag badge-green">Active</span>' : '<span class="badge-tag badge-red">Inactive</span>'}</td>
+        <td>${formatDateTime(p.createdAt)}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deletePromo(${p.id})">Delete</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="5">No promo codes yet.</td></tr>';
+  }
+
+  function setupPromoForm() {
+    const form = document.getElementById('promoForm');
+    if (!form) return;
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const code = (document.getElementById('promoCodeInput')?.value || '').trim().toUpperCase();
+      const discountPercent = Number(document.getElementById('promoDiscountInput')?.value || 0);
+      if (!/^[A-Z0-9]{3,20}$/.test(code)) {
+        showToast('Promo code must be 3-20 letters/numbers.', 'error');
+        return;
+      }
+      if (!Number.isInteger(discountPercent) || discountPercent < 1 || discountPercent > 90) {
+        showToast('Discount must be between 1% and 90%.', 'error');
+        return;
+      }
+      try {
+        await api.createPromoCode({ code, discountPercent });
+        showToast('Promo code created.', 'success');
+        form.reset();
+        await refreshAdminTables();
+      } catch (error) {
+        showToast(error.message || 'Failed to create promo code.', 'error');
+      }
+    });
+  }
+
+  async function deletePromo(id) {
+    if (!confirm('Delete this promo code?')) return;
+    try {
+      await api.deletePromoCode(id);
+      showToast('Promo code deleted.', 'success');
+      await refreshAdminTables();
+    } catch (error) {
+      showToast(error.message || 'Failed to delete promo code.', 'error');
+    }
+  }
+
+  let pendingSuspendId = null;
+  function openSuspendModal(name, id) {
+    pendingSuspendId = id;
+    document.getElementById('suspendUserName').textContent = name;
+    openModal('suspendModal');
+  }
+  function setupSuspendConfirm() {
+    document.getElementById('confirmSuspend').addEventListener('click', function () {
+      const user = ADMIN_USERS.find(u => u.id === pendingSuspendId);
+      if (user) { user.status = 'suspended'; renderUsersTable(ADMIN_USERS); }
+      closeModal('suspendModal');
+      showToast('User suspended.', 'warning');
+      pendingSuspendId = null;
+    });
+  }
+  function reactivateUser(id) {
+    const user = ADMIN_USERS.find(u => u.id === id);
+    if (user) { user.status = 'active'; renderUsersTable(ADMIN_USERS); showToast('User reactivated.', 'success'); }
+  }
+  function viewUser(id) {
+    const user = ADMIN_USERS.find(u => u.id === id);
+    if (!user) return;
+    alert(
+      'User Details\n\n' +
+      'Name: ' + user.name + '\n' +
+      'Phone: ' + user.phone + '\n' +
+      'Role: ' + user.role + '\n' +
+      'Location: ' + user.location + '\n' +
+      'Status: ' + user.status + '\n' +
+      'Joined: ' + user.joined
+    );
+  }
+
+  function editProduct(id) {
+    const product = ADMIN_PRODUCTS.find(p => p.id === id);
+    if (!product) return;
+
+    const newPrice = prompt('Update price for "' + product.name + '"', String(product.price));
+    if (newPrice === null) return;
+    const newQty = prompt('Update quantity for "' + product.name + '"', String(product.qty));
+    if (newQty === null) return;
+
+    const parsedPrice = Number(newPrice);
+    const parsedQty = Number(newQty);
+    if (Number.isNaN(parsedPrice) || parsedPrice <= 0 || Number.isNaN(parsedQty) || parsedQty < 0) {
+      showToast('Enter valid numeric values for price and quantity.', 'error');
+      return;
+    }
+
+    (async () => {
+      try {
+        await api.updateProduct(id, { price: parsedPrice, qty: parsedQty });
+        showToast('Product updated successfully.', 'success');
+        await refreshAdminTables();
+        await refreshAdminStats();
+      } catch (err) {
+        showToast(err.message || 'Failed to update product.', 'error');
+      }
+    })();
+  }
+
+  function viewOrder(orderId) {
+    const order = ADMIN_ORDERS.find(o => o.id === orderId);
+    if (!order) return;
+    alert(
+      'Order Details\n\n' +
+      'Order ID: ' + order.id + '\n' +
+      'Consumer: ' + order.consumer + '\n' +
+      'Products: ' + order.products + '\n' +
+      'Amount: ₹' + order.amount + '\n' +
+      'Date: ' + order.date + '\n' +
+      'Status: ' + order.status
+    );
+  }
+
+  let pendingRemoveId = null;
+  function openRemoveProductModal(id) {
+    pendingRemoveId = id;
+    openModal('removeProductModal');
+  }
+  function setupRemoveProductConfirm() {
+    document.getElementById('confirmRemoveProduct').addEventListener('click', function () {
+      (async () => {
+        if (pendingRemoveId == null) return;
+        try {
+          await api.deleteProduct(pendingRemoveId);
+          closeModal('removeProductModal');
+          showToast('Product removed.', 'success');
+          pendingRemoveId = null;
+          await refreshAdminTables();
+          await refreshAdminStats();
+        } catch (err) {
+          showToast(err.message || 'Failed to remove product.', 'error');
+          closeModal('removeProductModal');
+          pendingRemoveId = null;
+        }
+      })();
+    });
+  }
+</script>
+
+<footer style="margin-top:40px;">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand-name">🌾 Smart Agro Connect</div>
+        <p>Admin control panel. Manage users, products and orders across the platform.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Admin</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="javascript:void(0)" onclick="showAdminTab('users')">All Users</a>
+        <a href="javascript:void(0)" onclick="showAdminTab('products')">All Products</a>
+        <a href="javascript:void(0)" onclick="showAdminTab('orders')">All Orders</a>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <a href="index.html">Home</a>
+        <a href="products.html">Marketplace</a>
+        <a href="dashboard.html">Farmer Dashboard</a>
+        <a href="add-product.html">Add Product</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+        <a href="javascript:void(0)" onclick="logoutUser()">Logout</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Smart Agro Connect — Admin Panel. 🔐</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

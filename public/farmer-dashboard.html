@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farmer Dashboard — Smart Agro Connect</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-brand">
+      <span class="brand-icon">🌾</span>
+      Smart <span>Agro</span> Connect
+    </a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html" class="active">Dashboard</a></li>
+      <li><a href="add-product.html">Add Product</a></li>
+      <li><a href="products.html">Marketplace</a></li>
+    </ul>
+    <div class="nav-actions">
+      <span id="navUserName" style="color:rgba(255,255,255,0.8);font-size:0.88rem;"></span>
+      <button onclick="logoutUser()" class="btn btn-outline btn-sm" style="color:#74c69d;border-color:#74c69d;">
+        Logout
+      </button>
+    </div>
+    <button class="hamburger"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu">
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="add-product.html">➕ Add Product</a>
+    <a href="products.html">🛒 Marketplace</a>
+    <a href="index.html">🏠 Home</a>
+    <a href="javascript:void(0)" onclick="logoutUser()">🚪 Logout</a>
+  </div>
+</nav>
+
+<!-- ── DASHBOARD LAYOUT ── -->
+<div class="dashboard-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user-name" id="sidebarName">Farmer</div>
+      <div class="sidebar-user-role">👨‍🌾 Farmer Account</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="active">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a href="add-product.html">
+        <span class="nav-icon">➕</span> Add Product
+      </a>
+      <a href="#productsSection" id="myProductsLink"
+         onclick="event.preventDefault();document.getElementById('productsSection').scrollIntoView({behavior:'smooth',block:'start'});">
+        <span class="nav-icon">📦</span> My Products
+      </a>
+      <a href="#ordersSection" id="ordersLink"
+         onclick="event.preventDefault();document.getElementById('ordersSection').scrollIntoView({behavior:'smooth',block:'start'});">
+        <span class="nav-icon">📋</span> Orders Received
+      </a>
+      <div class="sidebar-divider"></div>
+      <a href="products.html">
+        <span class="nav-icon">🛒</span> Marketplace
+      </a>
+      <a href="javascript:void(0)" onclick="logoutUser()">
+        <span class="nav-icon">🚪</span> Logout
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dashboard-content">
+    <div class="dashboard-header">
+      <h1>Welcome back, <span id="farmerName">Farmer</span>! 🌾</h1>
+      <p id="farmerDate">Loading date…</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid-4 mb-32">
+      <div class="stat-card">
+        <div class="stat-icon green">📦</div>
+        <div>
+          <div class="stat-number" id="farmerTotalProducts">0</div>
+          <div class="stat-label">Total Products</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold">📋</div>
+        <div>
+          <div class="stat-number" id="farmerTotalOrders">0</div>
+          <div class="stat-label">Total Orders</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon brown">💰</div>
+        <div>
+          <div class="stat-number" id="farmerTotalUsers">0</div>
+          <div class="stat-label">Total Users</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">⭐</div>
+        <div>
+          <div class="stat-number" id="farmerRegisteredFarmers">0</div>
+          <div class="stat-label">Registered Farmers</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card mb-32" style="padding:24px;">
+      <h3 class="mb-16">Quick Actions</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="add-product.html" class="btn btn-primary">➕ Add New Product</a>
+        <button class="btn btn-outline" onclick="showSection('products')">📦 View My Products</button>
+        <button class="btn btn-outline" onclick="showSection('orders')">📋 View Orders</button>
+        <a href="products.html" class="btn btn-outline">🛒 Visit Marketplace</a>
+      </div>
+    </div>
+
+    <!-- My Products Table -->
+    <div id="productsSection" class="table-wrap mb-32">
+      <div class="table-head">
+        <h3>My Listed Products</h3>
+        <a href="add-product.html" class="btn btn-primary btn-sm">+ Add Product</a>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="productsTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Crop</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div id="ordersSection" class="table-wrap">
+      <div class="table-head">
+        <h3>Recent Orders</h3>
+        <span class="badge-tag badge-green">34 Total</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Products</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Remove Product</h3>
+      <button class="modal-close">✕</button>
+    </div>
+    <p>Are you sure you want to remove this product from the marketplace? This action cannot be undone.</p>
+    <div style="display:flex;gap:12px;margin-top:24px;justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn btn-danger" id="confirmDelete">Yes, Remove</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+
+<script src="api.js"></script>
+<script src="main.js"></script>
+<script src="validation.js"></script>
+<script>
+  let FARMER_PRODUCTS = [];
+  let FARMER_ORDERS = [];
+
+  const statusBadge = {
+    active:     '<span class="badge-tag badge-green">Active</span>',
+    inactive:   '<span class="badge-tag badge-red">Inactive</span>',
+    delivered:  '<span class="badge-tag badge-green">Delivered</span>',
+    processing: '<span class="badge-tag badge-blue">Processing</span>',
+    pending:    '<span class="badge-tag badge-gold">Pending</span>',
+  };
+
+  document.addEventListener('DOMContentLoaded', async function () {
+    // Set user info
+    const user = getCurrentUser();
+    if (!user || String(user.role || '').toLowerCase() !== 'farmer' || !localStorage.getItem('sac_token')) {
+      showToast('Please login as a farmer to access the dashboard.', 'error');
+      setTimeout(() => window.location.href = 'login.html', 700);
+      return;
+    }
+    document.getElementById('farmerName').textContent = user.name || 'Farmer';
+    document.getElementById('sidebarName').textContent = user.name || 'Farmer';
+    const navName = document.getElementById('navUserName');
+    if (navName) navName.textContent = '👤 ' + (user.name || 'Farmer');
+
+    // Set date
+    document.getElementById('farmerDate').textContent =
+      'Today is ' + new Date().toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+    await loadFarmerProducts();
+    renderProductsTable();
+    await loadFarmerOrders();
+    renderOrdersTable();
+    initModals();
+    await refreshFarmerStats();
+    setInterval(refreshFarmerStats, 10000);
+  });
+
+  function formatCompactNumber(value) {
+    return Number(value || 0).toLocaleString('en-IN');
+  }
+
+  async function refreshFarmerStats() {
+    if (typeof api === 'undefined' || typeof api.getDashboardStats !== 'function') return;
+    try {
+      const stats = await api.getDashboardStats();
+      const totalProductsEl = document.getElementById('farmerTotalProducts');
+      const totalOrdersEl = document.getElementById('farmerTotalOrders');
+      const totalUsersEl = document.getElementById('farmerTotalUsers');
+      const totalFarmersEl = document.getElementById('farmerRegisteredFarmers');
+      const ordersBadgeEl = document.querySelector('#ordersSection .badge-tag');
+
+      if (totalProductsEl) totalProductsEl.textContent = formatCompactNumber(stats.totalProducts);
+      if (totalOrdersEl) totalOrdersEl.textContent = formatCompactNumber(stats.totalOrders);
+      if (totalUsersEl) totalUsersEl.textContent = formatCompactNumber(stats.totalUsers);
+      if (totalFarmersEl) totalFarmersEl.textContent = formatCompactNumber(stats.registeredFarmers);
+      if (ordersBadgeEl) ordersBadgeEl.textContent = `${formatCompactNumber(stats.totalOrders)} Total`;
+    } catch (_error) {
+      // Keep previous values if backend request fails.
+    }
+  }
+
+  async function loadFarmerProducts() {
+    const user = getCurrentUser();
+    if (!user || typeof api === 'undefined') return;
+
+    try {
+      const mine = await api.getMyProducts();
+      FARMER_PRODUCTS = mine.map(p => ({
+        id: p.id,
+        name: p.name,
+        price: Number(p.price),
+        qty: Number(p.qty),
+        unit: p.unit,
+        category: p.category ? p.category[0].toUpperCase() + p.category.slice(1) : 'Other',
+        status: 'active'
+      }));
+      const productStat = document.getElementById('farmerTotalProducts');
+      if (productStat) productStat.textContent = String(FARMER_PRODUCTS.length);
+    } catch (_error) {
+      showToast('Could not fetch latest products, showing cached list.', 'warning');
+    }
+  }
+
+  async function loadFarmerOrders() {
+    if (typeof api === 'undefined') return;
+    try {
+      const orders = await api.getOrders();
+      FARMER_ORDERS = Array.isArray(orders) ? orders : [];
+    } catch (_error) {
+      FARMER_ORDERS = [];
+    }
+  }
+
+  function renderProductsTable() {
+    const tbody = document.getElementById('productsTableBody');
+    tbody.innerHTML = FARMER_PRODUCTS.map((p, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><strong>${p.name}</strong></td>
+        <td>₹${p.price}/${p.unit}</td>
+        <td>${p.qty} ${p.unit}</td>
+        <td>${p.category}</td>
+        <td>${statusBadge[p.status] || ''}</td>
+        <td>
+          <a href="add-product.html?edit=${p.id}" class="btn btn-outline btn-sm">Edit</a>
+          <button class="btn btn-danger btn-sm" style="margin-left:6px;" onclick="confirmDeleteProduct(${p.id})">Remove</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderOrdersTable() {
+    const tbody = document.getElementById('ordersTableBody');
+    tbody.innerHTML = FARMER_ORDERS.map(o => `
+      <tr>
+        <td><code style="font-size:0.8rem;background:var(--cream);padding:2px 6px;border-radius:4px;">${o.order_code}</code></td>
+        <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.products || '—'}</td>
+        <td>₹${Number(o.total || 0).toLocaleString('en-IN')}</td>
+        <td>${o.created_at ? new Date(o.created_at).toLocaleDateString('en-IN') : '—'}</td>
+        <td>${statusBadge[String(o.status || 'pending').toLowerCase()] || statusBadge.pending}</td>
+      </tr>
+    `).join('');
+  }
+
+  let pendingDeleteId = null;
+  function confirmDeleteProduct(id) {
+    pendingDeleteId = id;
+    openModal('deleteModal');
+  }
+
+  document.getElementById('confirmDelete').addEventListener('click', async function () {
+    if (pendingDeleteId == null) return;
+    const idToRemove = pendingDeleteId;
+    try {
+      if (typeof api !== 'undefined' && localStorage.getItem('sac_token')) {
+        await api.deleteProduct(idToRemove);
+      }
+    } catch (err) {
+      showToast(err.message || 'Could not remove product from server.', 'error');
+      closeModal('deleteModal');
+      pendingDeleteId = null;
+      return;
+    }
+    const idx = FARMER_PRODUCTS.findIndex(p => Number(p.id) === Number(idToRemove));
+    if (idx >= 0) {
+      FARMER_PRODUCTS.splice(idx, 1);
+      renderProductsTable();
+      const productStat = document.getElementById('farmerTotalProducts');
+      if (productStat) productStat.textContent = String(FARMER_PRODUCTS.length);
+    }
+    closeModal('deleteModal');
+    showToast('Product removed successfully.', 'success');
+    pendingDeleteId = null;
+  });
+
+  function showSection(section) {
+    document.getElementById('productsSection').style.display = section === 'products' ? '' : 'none';
+    document.getElementById('ordersSection').style.display   = section === 'orders'   ? '' : '';
+    // Show both by default anyway
+    document.getElementById('productsSection').style.display = '';
+    document.getElementById('ordersSection').style.display   = '';
+    document.getElementById(section + 'Section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+<footer style="margin-top:40px;">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand-name">🌾 Smart Agro Connect</div>
+        <p>Bridging the gap between farmers and consumers for a fresher, fairer food system across India.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Farmer Menu</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="add-product.html">Add Product</a>
+        <a href="products.html">Marketplace</a>
+      </div>
+      <div class="footer-col">
+        <h4>Consumer</h4>
+        <a href="index.html">Home</a>
+        <a href="products.html">Browse Products</a>
+        <a href="cart.html">Cart</a>
+        <a href="order.html">Checkout</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+        <a href="dashboard.html">Admin Panel</a>
+        <a href="javascript:void(0)" onclick="logoutUser()">Logout</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Smart Agro Connect. Built for Indian Farmers &amp; Consumers. 🌾</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

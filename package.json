@@ -1,0 +1,16 @@
+{
+  "name": "smart-agro-connect",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "install:backend": "npm --prefix backend ci",
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "check": "node scripts/health-check.js",
+    "setup": "npm run install:backend && echo Now edit backend/.env (DB_PASSWORD) and run: npm run seed:admin",
+    "seed:admin": "node scripts/seed-admin.js"
+  }
+}

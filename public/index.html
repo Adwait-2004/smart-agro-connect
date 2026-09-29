@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Agro Connect — Farm Fresh, Delivered Direct</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-brand">
+      <span class="brand-icon">🌾</span>
+      Smart <span>Agro</span> Connect
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="products.html">Products</a></li>
+      <li><a href="login.html">Login</a></li>
+      <li><a href="register.html">Register</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="cart.html" class="cart-badge" title="View Cart">
+        🛒
+        <span class="badge">0</span>
+      </a>
+      <a href="login.html" class="btn btn-outline btn-sm" style="color:#74c69d;border-color:#74c69d;">Login</a>
+      <a href="register.html" class="btn btn-gold btn-sm">Sign Up</a>
+    </div>
+    <button class="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu">
+    <a href="index.html">🏠 Home</a>
+    <a href="products.html">🛒 Products</a>
+    <a href="login.html">🔑 Login</a>
+    <a href="register.html">✍ Register</a>
+    <a href="cart.html">🛒 Cart</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content fade-in">
+      <div class="hero-badge">🌱 India's Agro Marketplace</div>
+      <h1>Fresh from the <em>Farm</em> to Your Table</h1>
+      <p>Connect directly with local farmers. Buy fresh vegetables, grains, fruits and more — cutting out middlemen for fairer prices and better quality.</p>
+      <div class="hero-actions">
+        <a href="products.html" class="btn btn-gold btn-lg">🛒 Shop Now</a>
+        <a href="register.html?role=farmer" class="btn btn-outline btn-lg" style="border-color:rgba(255,255,255,0.5);color:#fff;">
+          🌾 Sell Your Crops
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="number">1,200+</div>
+          <div class="label">Farmers Registered</div>
+        </div>
+        <div class="hero-stat">
+          <div class="number">8,500+</div>
+          <div class="label">Products Listed</div>
+        </div>
+        <div class="hero-stat">
+          <div class="number">24,000+</div>
+          <div class="label">Happy Consumers</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section class="section" style="background:var(--white);">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">How It Works</div>
+      <h2>Simple Steps to Fresh Produce</h2>
+      <div class="section-line"></div>
+      <p>From field to your doorstep in just a few clicks.</p>
+    </div>
+    <div class="grid-3">
+      <div class="feature-card">
+        <div class="feature-icon">👨‍🌾</div>
+        <h3>Farmers List Products</h3>
+        <p>Farmers register and upload their fresh produce directly — grains, vegetables, fruits and more — at fair prices they set themselves.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <h3>Consumers Browse & Buy</h3>
+        <p>Browse hundreds of fresh products, filter by category, compare prices, add to cart and place orders with ease.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🚚</div>
+        <h3>Fast & Fresh Delivery</h3>
+        <p>Your order is picked fresh and dispatched straight from the farm. No middlemen, no markups — just pure freshness.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURED PRODUCTS ── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">Fresh Picks</div>
+      <h2>Trending Products</h2>
+      <div class="section-line"></div>
+      <p>Handpicked fresh arrivals from farms near you.</p>
+    </div>
+    <div id="featuredOfflineBanner" class="alert alert-warning" style="display:none;margin-bottom:16px;">
+      ⚠️ Products are temporarily unavailable (server offline). Please try again soon.
+    </div>
+    <div class="grid-3" id="featuredGrid">
+      <!-- Rendered by JS -->
+    </div>
+    <div class="text-center mt-32">
+      <a href="products.html" class="btn btn-primary btn-lg">View All Products →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHY CHOOSE US ── -->
+<section class="section" style="background: linear-gradient(135deg, var(--green-dark), var(--green-mid)); color:var(--white);">
+  <div class="container">
+    <div class="section-header" style="color:var(--white);">
+      <div class="eyebrow" style="color:var(--green-light);">Our Advantage</div>
+      <h2 style="color:var(--white);">Why Smart Agro Connect?</h2>
+      <div class="section-line" style="background:var(--green-light);"></div>
+    </div>
+    <div class="grid-4">
+      <div style="text-align:center;padding:24px 16px;">
+        <div style="font-size:2.5rem;margin-bottom:12px;">🌿</div>
+        <h4 style="color:var(--white);margin-bottom:8px;">100% Natural</h4>
+        <p style="color:rgba(255,255,255,0.7);font-size:0.88rem;">All produce is verified fresh, grown naturally by verified farmers.</p>
+      </div>
+      <div style="text-align:center;padding:24px 16px;">
+        <div style="font-size:2.5rem;margin-bottom:12px;">💰</div>
+        <h4 style="color:var(--white);margin-bottom:8px;">Fair Prices</h4>
+        <p style="color:rgba(255,255,255,0.7);font-size:0.88rem;">Direct farm-to-consumer pricing, no unnecessary intermediaries.</p>
+      </div>
+      <div style="text-align:center;padding:24px 16px;">
+        <div style="font-size:2.5rem;margin-bottom:12px;">⚡</div>
+        <h4 style="color:var(--white);margin-bottom:8px;">Quick Delivery</h4>
+        <p style="color:rgba(255,255,255,0.7);font-size:0.88rem;">Orders dispatched within 24 hours of placement from local farms.</p>
+      </div>
+      <div style="text-align:center;padding:24px 16px;">
+        <div style="font-size:2.5rem;margin-bottom:12px;">🤝</div>
+        <h4 style="color:var(--white);margin-bottom:8px;">Support Farmers</h4>
+        <p style="color:rgba(255,255,255,0.7);font-size:0.88rem;">Every purchase directly supports small-scale Indian farmers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="section" style="background:var(--cream-dark);">
+  <div class="container text-center">
+    <h2>Are You a Farmer?</h2>
+    <p style="max-width:480px;margin:12px auto 32px;">Join thousands of farmers already selling their produce directly to consumers across India. Easy listing, fair pricing, wider reach.</p>
+    <a href="register.html?role=farmer" class="btn btn-primary btn-lg">🌾 Register as Farmer</a>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand-name">🌾 Smart Agro Connect</div>
+        <p>Bridging the gap between farmers and consumers for a fresher, fairer food system across India.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html">Cart</a>
+        <a href="order.html">Orders</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="#">📧 support@agroconnect.in</a>
+        <a href="#">📞 1800-123-4567</a>
+        <a href="#">📍 Pune, Maharashtra</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Smart Agro Connect. Built for Indian Farmers & Consumers. 🌾</p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-container"></div>
+
+<script src="api.js"></script>
+<script src="main.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', async function () {
+    const grid = document.getElementById('featuredGrid');
+    if (!grid) return;
+    const banner = document.getElementById('featuredOfflineBanner');
+    if (banner) banner.style.display = 'none';
+
+    try {
+      const products = await api.getProducts();
+      const list = Array.isArray(products) ? products.slice(0, 6) : [];
+      renderProductCards(list, grid);
+    } catch (_error) {
+      // Backend unavailable → show empty state (no fake products)
+      if (banner) banner.style.display = 'block';
+      grid.innerHTML = '<p style="color:var(--text-light);">No products to show right now.</p>';
+    }
+  });
+</script>
+</body>
+</html>

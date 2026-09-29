@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Smart Agro Connect</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-brand">
+      <span class="brand-icon">🌾</span>
+      Smart <span>Agro</span> Connect
+    </a>
+    <ul class="nav-links"></ul>
+    <div class="nav-actions">
+      <a href="cart.html" class="cart-badge" title="View Cart">🛒<span class="badge">0</span></a>
+    </div>
+    <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu"></div>
+</nav>
+
+<main class="section" style="min-height:calc(100vh - 80px);padding-top:24px;">
+  <div class="container">
+    <div class="dashboard-header mb-24">
+      <h1 id="dashTitle">Dashboard</h1>
+      <p id="dashSubtitle" class="subtitle" style="color:var(--text-light);">Loading…</p>
+    </div>
+
+    <!-- Consumer -->
+    <section data-role-panel="consumer" class="card" style="padding:24px;display:none;">
+      <h2 class="mb-16">📦 Your orders</h2>
+      <p class="mb-16" style="color:var(--text-mid);font-size:0.92rem;">Placed orders and current status.</p>
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="consumerOrdersTable">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Products</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Farmer -->
+    <section data-role-panel="farmer" style="display:none;">
+      <div class="grid-2 mb-24" style="gap:20px;">
+        <div class="card" style="padding:20px;">
+          <h2 class="mb-12">📦 Your products</h2>
+          <a href="add-product.html" class="btn btn-primary btn-sm mb-16">Add product</a>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="farmerProductsTable">
+              <thead>
+                <tr><th>Name</th><th>Price</th><th>Qty</th><th>Unit</th><th></th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card" style="padding:20px;">
+          <h2 class="mb-12">📋 Orders received</h2>
+          <p class="mb-12" style="font-size:0.88rem;color:var(--text-mid);">Orders that include your listings. Update status when you fulfill.</p>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="farmerOrdersTable">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin -->
+    <section data-role-panel="admin" style="display:none;">
+      <div class="grid-4 mb-24" id="adminStatsRow"></div>
+      <div class="card mb-24" style="padding:20px;">
+        <h2 class="mb-12">👥 All users</h2>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="adminUsersTable">
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Phone</th><th>Role</th><th>Location</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card mb-24" style="padding:20px;">
+        <h2 class="mb-12">📋 All orders</h2>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="adminOrdersTable">
+            <thead>
+              <tr><th>Code</th><th>Customer</th><th>Products</th><th>Total</th><th>Status</th><th>Date</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card mb-24" style="padding:20px;">
+        <h2 class="mb-12">🏷 Promo codes</h2>
+        <form id="adminPromoForm" style="display:grid;grid-template-columns:1fr 180px auto;gap:10px;align-items:end;margin-bottom:16px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" for="adminPromoCodeInput">Promo code</label>
+            <input id="adminPromoCodeInput" class="form-control" maxlength="20" placeholder="e.g. AGRO20" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" for="adminPromoDiscountInput">Discount %</label>
+            <input id="adminPromoDiscountInput" class="form-control" type="number" min="1" max="90" placeholder="10" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Add promo</button>
+        </form>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="adminPromosTable">
+            <thead>
+              <tr><th>ID</th><th>Code</th><th>Discount</th><th>Status</th><th>Created</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="padding:20px;">
+        <h2 class="mb-12">🌾 All products</h2>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="adminProductsTable">
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Seller</th><th>Price</th><th>Active</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast-container"></div>
+
+<script src="api.js"></script>
+<script src="main.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

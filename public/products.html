@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products — Smart Agro Connect</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-brand">
+      <span class="brand-icon">🌾</span>
+      Smart <span>Agro</span> Connect
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="products.html" class="active">Products</a></li>
+      <li><a href="login.html">Login</a></li>
+      <li><a href="register.html">Register</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="cart.html" class="cart-badge" title="View Cart">
+        🛒 <span class="badge">0</span>
+      </a>
+      <a href="login.html" class="btn btn-outline btn-sm" style="color:#74c69d;border-color:#74c69d;">Login</a>
+    </div>
+    <button class="hamburger"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu">
+    <a href="index.html">🏠 Home</a>
+    <a href="products.html">🛒 Products</a>
+    <a href="cart.html">🛒 Cart</a>
+    <a href="login.html">🔑 Login</a>
+  </div>
+</nav>
+
+<!-- ── PAGE HEADER ── -->
+<section style="background:var(--green-dark);padding:40px 0 32px;">
+  <div class="container">
+    <h1 style="color:var(--white);margin-bottom:8px;">🌾 Fresh Marketplace</h1>
+    <p style="color:rgba(255,255,255,0.7);">Browse fresh produce directly from Indian farmers</p>
+  </div>
+</section>
+
+<!-- ── LIVE PLATFORM STATS ── -->
+<section class="section-sm" style="padding-top:18px;padding-bottom:10px;">
+  <div class="container">
+    <div class="grid-4" style="margin-bottom:12px;">
+      <div class="stat-card">
+        <div class="stat-icon gold">📦</div>
+        <div>
+          <div class="stat-number" id="consumerTotalProducts">0</div>
+          <div class="stat-label">Total Products</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon brown">👥</div>
+        <div>
+          <div class="stat-number" id="consumerTotalUsers">0</div>
+          <div class="stat-label">Total Users</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">📋</div>
+        <div>
+          <div class="stat-number" id="consumerTotalOrders">0</div>
+          <div class="stat-label">Total Orders</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">👨‍🌾</div>
+        <div>
+          <div class="stat-number" id="consumerRegisteredFarmers">0</div>
+          <div class="stat-label">Registered Farmers</div>
+        </div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue">🛒</div>
+      <div>
+        <div class="stat-number" id="consumerRegisteredConsumers">0</div>
+        <div class="stat-label">Registered Consumers</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SEARCH & FILTER ── -->
+<section style="background:var(--white);padding:20px 0;border-bottom:1px solid var(--cream-dark);">
+  <div class="container">
+    <div class="search-bar">
+      <span style="font-size:1.1rem;">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search for tomatoes, rice, mangoes…" />
+      <button class="btn btn-primary btn-sm" onclick="filterProducts()">Search</button>
+    </div>
+    <div class="filter-bar">
+      <span style="font-size:0.82rem;color:var(--text-light);font-weight:600;">CATEGORY:</span>
+      <button class="filter-chip active" data-group="category" data-value="all">All</button>
+      <button class="filter-chip" data-group="category" data-value="vegetables">🥬 Vegetables</button>
+      <button class="filter-chip" data-group="category" data-value="fruits">🍎 Fruits</button>
+      <button class="filter-chip" data-group="category" data-value="grains">🌾 Grains</button>
+      <button class="filter-chip" data-group="category" data-value="spices">🌶 Spices</button>
+      <button class="filter-chip" data-group="category" data-value="other">🌿 Other</button>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+        <label style="font-size:0.82rem;color:var(--text-light);font-weight:600;">SORT:</label>
+        <select class="filter-select" id="sortSelect" onchange="filterProducts()">
+          <option value="default">Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRODUCT GRID ── -->
+<section class="section-sm">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <p style="font-size:0.9rem;color:var(--text-light);">
+        Showing <span id="productCount">0</span> products
+      </p>
+    </div>
+
+    <div id="backendOfflineBanner" class="alert alert-warning" style="display:none;margin-bottom:16px;">
+      ⚠️ Marketplace is temporarily unavailable (server offline). Please try again in a moment.
+    </div>
+
+    <div class="grid-3 products-grid" id="productsGrid">
+      <!-- Rendered by JS -->
+    </div>
+
+    <div id="emptyState" class="empty-state" style="display:none;">
+      <div class="empty-icon">🔍</div>
+      <h3>No products found</h3>
+      <p>Try different search terms or clear filters.</p>
+      <button class="btn btn-outline" onclick="clearFilters()">Clear Filters</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand-name">🌾 Smart Agro Connect</div>
+        <p>Bridging the gap between farmers and consumers for a fresher, fairer food system.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html">Cart</a>
+        <a href="order.html">Checkout</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="#">📧 support@agroconnect.in</a>
+        <a href="#">📞 1800-123-4567</a>
+        <a href="#">📍 Pune, Maharashtra</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Smart Agro Connect. Built for Indian Farmers & Consumers. 🌾</p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-container"></div>
+
+<script src="api.js"></script>
+<script src="main.js"></script>
+<script>
+  function formatCompactNumber(value) {
+    return Number(value || 0).toLocaleString('en-IN');
+  }
+
+  async function refreshConsumerStats() {
+    if (typeof api === 'undefined' || typeof api.getDashboardStats !== 'function') return;
+    try {
+      const stats = await api.getDashboardStats();
+      const updates = [
+        ['consumerTotalProducts', stats.totalProducts],
+        ['consumerTotalUsers', stats.totalUsers],
+        ['consumerTotalOrders', stats.totalOrders],
+        ['consumerRegisteredFarmers', stats.registeredFarmers],
+        ['consumerRegisteredConsumers', stats.registeredConsumers]
+      ];
+
+      updates.forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = formatCompactNumber(value);
+      });
+    } catch (_error) {
+      // Keep current values if stats endpoint is unavailable.
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', async function () {
+    const grid = document.getElementById('productsGrid');
+    let productsToRender = [];
+    const offlineBanner = document.getElementById('backendOfflineBanner');
+    if (offlineBanner) offlineBanner.style.display = 'none';
+
+    if (typeof api !== 'undefined') {
+      try {
+        const backendProducts = await api.getProducts();
+        if (Array.isArray(backendProducts)) productsToRender = backendProducts;
+      } catch (_error) {
+        showToast('Could not load products (backend not reachable).', 'error');
+        if (offlineBanner) offlineBanner.style.display = 'block';
+      }
+    }
+
+    renderProductCards(productsToRender, grid);
+    document.getElementById('productCount').textContent = productsToRender.length;
+    initSearch();
+    initFilterChips();
+    await refreshConsumerStats();
+    setInterval(refreshConsumerStats, 10000);
+  });
+
+  // Override filterProducts to track visible count
+  function filterProducts() {
+    const query = (document.getElementById('searchInput')?.value || '').toLowerCase();
+    const activeCategory = document.querySelector('.filter-chip[data-group="category"].active')?.dataset.value || 'all';
+    const sortVal = document.getElementById('sortSelect')?.value || 'default';
+    const cards = document.querySelectorAll('.product-card[data-name]');
+
+    let visible = [];
+    cards.forEach(card => {
+      const name = card.dataset.name.toLowerCase();
+      const cat  = card.dataset.category || '';
+      const matchSearch = name.includes(query);
+      const matchCat    = activeCategory === 'all' || cat === activeCategory;
+      card.style.display = (matchSearch && matchCat) ? '' : 'none';
+      if (matchSearch && matchCat) visible.push(card);
+    });
+
+    if (sortVal !== 'default') {
+      const grid = document.querySelector('.products-grid');
+      if (grid && visible.length) {
+        visible.sort((a, b) => {
+          const pA = parseFloat(a.dataset.price || 0);
+          const pB = parseFloat(b.dataset.price || 0);
+          if (sortVal === 'price-asc')  return pA - pB;
+          if (sortVal === 'price-desc') return pB - pA;
+          return 0;
+        });
+        visible.forEach(c => grid.appendChild(c));
+      }
+    }
+
+    const countEl = document.getElementById('productCount');
+    if (countEl) countEl.textContent = visible.length;
+
+    const empty = document.getElementById('emptyState');
+    if (empty) empty.style.display = visible.length === 0 ? 'block' : 'none';
+  }
+
+  function clearFilters() {
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) searchInput.value = '';
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    const allChip = document.querySelector('.filter-chip[data-value="all"]');
+    if (allChip) allChip.classList.add('active');
+    const sortSelect = document.getElementById('sortSelect');
+    if (sortSelect) sortSelect.value = 'default';
+    filterProducts();
+  }
+</script>
+</body>
+</html>
