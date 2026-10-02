@@ -906,3 +906,15 @@ footer {
   color: var(--text-light); transition: var(--transition);
 }
 .role-btn.active { background: var(--white); color: var(--green-dark); box-shadow: var(--shadow-sm); }
+/* Hide the browser's built-in password reveal icon so only our eye button shows. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear { display: none; }
+input::-webkit-credentials-auto-fill-button { visibility: hidden; display: none !important; pointer-events: none; }
+
+/* Our own password eye button: always visible, above the input */
+.pwd-toggle {
+  display: flex; align-items: center; justify-content: center;
+  color: #555 !important; opacity: 1 !important; visibility: visible !important;
+  z-index: 5; padding: 4px; line-height: 0;
+}
+.pwd-toggle:hover { color: var(--green-main, #2d6a4f) !important; }
