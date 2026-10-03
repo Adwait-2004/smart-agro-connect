@@ -926,3 +926,86 @@ input::-webkit-credentials-auto-fill-button { visibility: hidden; display: none 
   z-index: 5; padding: 4px; line-height: 0;
 }
 .pwd-toggle:hover { color: var(--green-main, #2d6a4f) !important; }
+/* ── Mobile marketplace: 2-column compact product grid (Amazon/Flipkart style) ── */
+@media (max-width: 768px) {
+  .grid-3.products-grid,
+  .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .products-grid .product-card {
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .products-grid .product-card:hover { transform: none; }
+
+  /* Square-ish image, like a shopping app */
+  .products-grid .product-card .card-img-placeholder,
+  .products-grid .product-card img.card-img-placeholder {
+    height: auto;
+    aspect-ratio: 1 / 1;
+    font-size: 2.4rem;
+  }
+
+  .products-grid .product-card .card-body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  /* Name on top, price below, instead of side by side */
+  .products-grid .product-card .product-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    margin-bottom: 6px;
+  }
+  .products-grid .product-card .crop-name {
+    font-size: 0.95rem;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .products-grid .product-card .price {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--green-mid);
+  }
+
+  .products-grid .product-card .quantity-tag {
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    margin-bottom: 6px;
+    align-self: flex-start;
+  }
+
+  /* Hide the long description on small cards to keep them neat */
+  .products-grid .product-card .description { display: none; }
+
+  .products-grid .product-card .seller-tag {
+    font-size: 0.7rem;
+    margin-bottom: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Push the button to the bottom so every card lines up */
+  .products-grid .product-card .add-to-cart-btn {
+    margin-top: auto;
+    padding: 8px 6px;
+    font-size: 0.8rem;
+    min-height: 38px;
+  }
+}
+
+/* Very small phones: a little tighter */
+@media (max-width: 360px) {
+  .products-grid { gap: 8px; }
+  .products-grid .product-card .crop-name { font-size: 0.88rem; }
+}
