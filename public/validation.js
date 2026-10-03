@@ -531,12 +531,25 @@ function initCheckoutValidation() {
         });
       }
 
+      // Save everything the confirmation page needs (it must be read BEFORE the cart is cleared).
+      const cartNow = getCart();
+      const savedItems = (order && Array.isArray(order.items) && order.items.length ? order.items : cartNow)
+        .map(i => ({
+          ...i,
+          emoji: i.emoji || (cartNow.find(c => String(c.id) === String(i.id)) || {}).emoji || '🌾',
+        }));
+      const chosenPayment = document.querySelector('input[name="payment"]:checked')?.value || 'cod';
       sessionStorage.setItem('sac_last_order', JSON.stringify({
         id: order?.id || generateOrderId(),
-        items: getCart(),
+        items: savedItems,
+        subtotal: order?.subtotal ?? subtotal,
+        discount: order?.discount ?? discountAmount,
+        deliveryCharge: order?.deliveryCharge ?? (subtotal >= 500 ? 0 : 40),
         total: order?.total ?? (subtotal - discountAmount + (subtotal >= 500 ? 0 : 40)),
+        promoCode: promo ? promo.code : '',
+        payment: chosenPayment,
         name: document.getElementById('deliveryName').value.trim(),
-        phone: document.getElementById('deliveryPhone').value.trim(),
+        phone: normalizePhone(document.getElementById('deliveryPhone').value),
         address: document.getElementById('deliveryAddress').value.trim(),
         pincode: document.getElementById('deliveryPincode').value.trim(),
         date: new Date().toISOString(),

@@ -194,69 +194,140 @@
 </div>
 
 <!-- ── ORDER CONFIRMATION (shown after placing order) ── -->
+<style>
+  .oc-wrap { max-width: 820px; margin: 0 auto; }
+  .oc-banner {
+    display: flex; align-items: center; gap: 18px;
+    background: var(--white); border: 1px solid var(--green-pale);
+    border-left: 6px solid var(--green-main);
+    border-radius: var(--radius-lg); padding: 22px 24px; margin-bottom: 18px;
+    box-shadow: var(--shadow-sm); animation: ocFade 0.5s ease both;
+  }
+  .oc-check {
+    flex: 0 0 56px; width: 56px; height: 56px; border-radius: 50%;
+    background: var(--green-main); color: #fff; font-size: 1.9rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    animation: ocPop 0.55s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  .oc-banner h1 { font-size: 1.5rem; margin: 0 0 4px; color: var(--green-dark); }
+  .oc-banner p { margin: 0; font-size: 0.95rem; color: var(--text-mid); }
+  .oc-card {
+    background: var(--white); border: 1px solid var(--cream-dark);
+    border-radius: var(--radius-lg); padding: 22px 24px; margin-bottom: 18px;
+    box-shadow: var(--shadow-sm); animation: ocFade 0.5s ease both;
+  }
+  .oc-card h2 { font-size: 1.05rem; margin: 0 0 14px; color: var(--green-dark); }
+  .oc-arrive { font-size: 1.25rem; font-weight: 800; color: var(--green-mid); margin-bottom: 4px; }
+  .oc-sub { font-size: 0.88rem; color: var(--text-light); }
+  .oc-track { display: flex; align-items: flex-start; margin-top: 20px; }
+  .oc-step { flex: 1; text-align: center; position: relative; }
+  .oc-step .dot {
+    width: 30px; height: 30px; border-radius: 50%; margin: 0 auto 6px;
+    background: var(--cream-dark); color: var(--text-mid);
+    display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700;
+    position: relative; z-index: 1;
+  }
+  .oc-step.done .dot { background: var(--green-main); color: #fff; }
+  .oc-step .lbl { font-size: 0.74rem; color: var(--text-light); }
+  .oc-step.done .lbl { color: var(--green-dark); font-weight: 700; }
+  .oc-step::before {
+    content: ''; position: absolute; top: 14px; left: -50%; width: 100%; height: 3px;
+    background: var(--cream-dark);
+  }
+  .oc-step:first-child::before { display: none; }
+  .oc-step.done::before { background: var(--green-main); }
+  .oc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .oc-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); font-weight: 800; margin-bottom: 4px; }
+  .oc-value { font-size: 0.95rem; color: var(--text-dark); line-height: 1.5; word-break: break-word; }
+  .oc-item { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--cream-dark); }
+  .oc-item:last-child { border-bottom: none; }
+  .oc-item .em {
+    flex: 0 0 52px; width: 52px; height: 52px; border-radius: 12px; font-size: 1.7rem;
+    background: linear-gradient(135deg, var(--green-wash), var(--green-pale));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .oc-item .nm { font-weight: 700; color: var(--text-dark); font-size: 0.95rem; }
+  .oc-item .mt { font-size: 0.8rem; color: var(--text-light); }
+  .oc-item .pr { margin-left: auto; font-weight: 800; color: var(--green-dark); white-space: nowrap; }
+  .oc-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.92rem; color: var(--text-mid); }
+  .oc-row.total { border-top: 1px solid var(--cream-dark); margin-top: 8px; padding-top: 12px; font-size: 1.1rem; font-weight: 800; color: var(--green-dark); }
+  .oc-row.save { color: var(--green-main); font-weight: 700; }
+  .oc-note { background: var(--green-wash); border-radius: 10px; padding: 12px 14px; font-size: 0.88rem; color: var(--green-dark); margin-top: 12px; }
+  .oc-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+  @keyframes ocPop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+  @keyframes ocFade { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: none; } }
+  @media (max-width: 640px) {
+    .oc-grid { grid-template-columns: 1fr; }
+    .oc-banner { padding: 18px; }
+    .oc-banner h1 { font-size: 1.25rem; }
+    .oc-actions .btn { width: 100%; }
+  }
+  @media print {
+    .navbar, .mobile-menu, footer, .oc-actions, .toast-container { display: none !important; }
+    .oc-card, .oc-banner { box-shadow: none; animation: none; }
+  }
+</style>
+
 <div id="confirmationSection" style="display:none;">
-  <section class="section">
+  <section class="section-sm">
     <div class="container">
-      <div class="order-success-page">
-        <div class="success-circle">✓</div>
-        <h1>Order Placed Successfully!</h1>
-        <p style="font-size:1.05rem;margin:12px auto 0;max-width:480px;">
-          Thank you! Your fresh produce order has been placed and the farmer has been notified. Expect delivery within 1–3 working days.
-        </p>
+      <div class="oc-wrap">
 
-        <div class="order-id-box">
-          <div class="id-label">Your Order ID</div>
-          <div class="id-value" id="confirmOrderId">SAC---------</div>
+        <div class="oc-banner">
+          <div class="oc-check">✓</div>
+          <div>
+            <h1>Order placed, thank you!</h1>
+            <p>Your fresh produce order is confirmed and the farmer has been notified.</p>
+          </div>
         </div>
 
-        <div style="max-width:500px;margin:0 auto;">
-          <div class="order-steps">
-            <div class="order-step">
-              <div class="step-dot">✓</div>
-              <div class="step-label">Order Placed</div>
+        <div class="oc-card">
+          <div class="oc-arrive" id="ocArrive">Arriving soon</div>
+          <div class="oc-sub" id="ocArriveSub">Estimated delivery: 1–3 working days</div>
+          <div class="oc-track" aria-label="Order progress">
+            <div class="oc-step done"><div class="dot">✓</div><div class="lbl">Order placed</div></div>
+            <div class="oc-step"><div class="dot">📦</div><div class="lbl">Packing</div></div>
+            <div class="oc-step"><div class="dot">🚚</div><div class="lbl">Out for delivery</div></div>
+            <div class="oc-step"><div class="dot">🏠</div><div class="lbl">Delivered</div></div>
+          </div>
+        </div>
+
+        <div class="oc-card">
+          <div class="oc-grid">
+            <div>
+              <div class="oc-label">Order number</div>
+              <div class="oc-value" id="ocOrderId" style="font-weight:800;letter-spacing:0.04em;">—</div>
+              <div class="oc-label" style="margin-top:14px;">Order placed on</div>
+              <div class="oc-value" id="ocOrderDate">—</div>
             </div>
-            <div class="order-step-line"></div>
-            <div class="order-step">
-              <div class="step-dot" style="background:var(--green-light);">📦</div>
-              <div class="step-label">Packing</div>
-            </div>
-            <div class="order-step-line"></div>
-            <div class="order-step">
-              <div class="step-dot" style="background:var(--cream-dark);color:var(--text-mid);">🚚</div>
-              <div class="step-label">Out for Delivery</div>
-            </div>
-            <div class="order-step-line"></div>
-            <div class="order-step">
-              <div class="step-dot" style="background:var(--cream-dark);color:var(--text-mid);">🏠</div>
-              <div class="step-label">Delivered</div>
+            <div>
+              <div class="oc-label">Delivering to</div>
+              <div class="oc-value" id="ocDeliverTo">—</div>
             </div>
           </div>
         </div>
 
-        <!-- Order Details -->
-        <div class="card" style="max-width:520px;margin:0 auto 32px;padding:24px;text-align:left;">
-          <h3 class="mb-16">Order Details</h3>
-          <div id="confirmOrderItems"></div>
-          <div style="border-top:1px solid var(--cream-dark);padding-top:12px;margin-top:12px;">
-            <div class="summary-row" style="padding:6px 0;">
-              <span style="font-size:0.88rem;">Delivery To</span>
-              <span id="confirmDeliveryAddr" style="font-size:0.88rem;font-weight:600;text-align:right;max-width:200px;"></span>
-            </div>
-            <div class="summary-row total">
-              <span>Amount Paid</span>
-              <span id="confirmTotal">₹0.00</span>
-            </div>
-            <div class="summary-row" style="padding:6px 0;">
-              <span style="font-size:0.88rem;">Payment</span>
-              <span id="confirmPayment" style="font-size:0.88rem;"></span>
-            </div>
-          </div>
+        <div class="oc-card">
+          <h2>Items in this order</h2>
+          <div id="ocItems"></div>
         </div>
 
-        <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
-          <a href="products.html" class="btn btn-primary btn-lg">🌾 Continue Shopping</a>
-          <a href="index.html" class="btn btn-outline btn-lg">🏠 Go to Home</a>
+        <div class="oc-card">
+          <h2>Order summary</h2>
+          <div class="oc-row"><span>Items subtotal</span><span id="ocSubtotal">₹0.00</span></div>
+          <div class="oc-row"><span>Delivery</span><span id="ocDelivery">₹0.00</span></div>
+          <div class="oc-row save" id="ocDiscountRow" style="display:none;"><span id="ocDiscountLabel">Promo discount</span><span id="ocDiscount">-₹0.00</span></div>
+          <div class="oc-row total"><span>Order total</span><span id="ocTotal">₹0.00</span></div>
+          <div class="oc-row" style="margin-top:8px;"><span>Payment method</span><span id="ocPayment" style="font-weight:700;color:var(--text-dark);">—</span></div>
+          <div class="oc-note" id="ocPayNote" style="display:none;"></div>
         </div>
+
+        <div class="oc-actions">
+          <a href="dashboard.html" class="btn btn-primary btn-lg">📋 View or manage order</a>
+          <a href="products.html" class="btn btn-outline btn-lg">🌾 Continue shopping</a>
+          <button type="button" class="btn btn-outline btn-lg" id="ocPrintBtn">🖨 Print receipt</button>
+        </div>
+
       </div>
     </div>
   </section>
@@ -301,37 +372,48 @@
 <script src="main.js"></script>
 <script src="validation.js"></script>
 <script>
+  // Plain-text helper: product names come from farmers, so never put them in innerHTML.
+  function ocEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
-    // Check if we have a completed order (redirected from cart)
-    const lastOrder = sessionStorage.getItem('sac_last_order');
-    if (lastOrder) {
-      try {
-        const order = JSON.parse(lastOrder);
-        showConfirmation(order);
-        return;
-      } catch(e) {}
+    const cart = getCart();
+
+    // Show the confirmation only when an order was just placed and nothing new is in the cart.
+    // (Refreshing the page keeps showing it; starting a new cart goes back to checkout.)
+    let order = null;
+    try { order = JSON.parse(sessionStorage.getItem('sac_last_order') || 'null'); } catch (e) { order = null; }
+
+    if (order && cart.length === 0) {
+      showConfirmation(order);
+      return;
+    }
+    if (order && cart.length > 0) {
+      sessionStorage.removeItem('sac_last_order');
     }
 
-    // Otherwise show checkout
-    const cart = getCart();
     if (cart.length === 0) {
-      // Redirect to cart if empty
       showToast('Your cart is empty. Add items first.', 'warning');
       setTimeout(() => window.location.href = 'cart.html', 1200);
       return;
     }
-
     renderCheckoutSummary(cart);
   });
 
   function renderCheckoutSummary(cart) {
     const list = document.getElementById('checkoutItemsList');
-    list.innerHTML = cart.map(i => `
-      <div class="summary-row" style="padding:8px 0;">
-        <span>${i.emoji || '🌾'} ${i.name} × ${i.qty}</span>
-        <span>₹${(i.price * i.qty).toFixed(2)}</span>
-      </div>
-    `).join('');
+    list.innerHTML = '';
+    cart.forEach(i => {
+      const row = ocEl('div', 'summary-row');
+      row.style.padding = '8px 0';
+      row.appendChild(ocEl('span', '', (i.emoji || '🌾') + ' ' + i.name + ' × ' + i.qty));
+      row.appendChild(ocEl('span', '', '₹' + (i.price * i.qty).toFixed(2)));
+      list.appendChild(row);
+    });
 
     const subtotal = getCartTotal();
     const promo = typeof getCartPromo === 'function' ? getCartPromo() : null;
@@ -352,36 +434,78 @@
     document.getElementById('checkoutTotal').textContent = '₹' + total.toFixed(2);
   }
 
+  function fmtDay(d) {
+    return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+
   function showConfirmation(order) {
     document.getElementById('checkoutSection').style.display = 'none';
     document.getElementById('confirmationSection').style.display = 'block';
+    window.scrollTo(0, 0);
+    document.title = 'Order placed – Smart Agro Connect';
 
-    document.getElementById('confirmOrderId').textContent = order.id;
-    const finalTotal = Number(order.total) || 0;
-    document.getElementById('confirmTotal').textContent = '₹' + finalTotal.toFixed(2);
-    document.getElementById('confirmDeliveryAddr').textContent = order.address + ', ' + order.pincode;
-    document.getElementById('confirmPayment').textContent = 'Cash on Delivery';
+    const placed = order.date ? new Date(order.date) : new Date();
 
-    const itemsList = document.getElementById('confirmOrderItems');
-    itemsList.innerHTML = order.items.map(i => `
-      <div class="summary-row" style="padding:6px 0;">
-        <span style="font-size:0.88rem;">${i.emoji || '🌾'} ${i.name} × ${i.qty}</span>
-        <span style="font-size:0.88rem;">₹${(i.price * i.qty).toFixed(2)}</span>
-      </div>
-    `).join('');
+    // Delivery estimate: 1 to 3 days after the order date.
+    const from = new Date(placed); from.setDate(from.getDate() + 1);
+    const to   = new Date(placed); to.setDate(to.getDate() + 3);
+    document.getElementById('ocArrive').textContent = 'Arriving ' + fmtDay(from) + ' – ' + fmtDay(to);
+    document.getElementById('ocArriveSub').textContent = 'Fresh from the farm, usually within 1–3 working days.';
 
-    // Clear the session order
-    sessionStorage.removeItem('sac_last_order');
-  }
+    document.getElementById('ocOrderId').textContent = order.id || '—';
+    document.getElementById('ocOrderDate').textContent =
+      placed.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' +
+      placed.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 
-  // Override checkout form submission to show confirmation
-  document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('checkoutForm');
-    if (!form) return;
-    form.addEventListener('submit', function (e) {
-      // Let validation.js handle the validation + redirect
+    const to_ = document.getElementById('ocDeliverTo');
+    to_.innerHTML = '';
+    const nameEl = ocEl('div', '', order.name || '');
+    nameEl.style.fontWeight = '700';
+    to_.appendChild(nameEl);
+    to_.appendChild(ocEl('div', '', order.address || ''));
+    to_.appendChild(ocEl('div', '', 'PIN ' + (order.pincode || '')));
+    if (order.phone) to_.appendChild(ocEl('div', '', '📞 ' + order.phone));
+
+    // Items
+    const itemsBox = document.getElementById('ocItems');
+    itemsBox.innerHTML = '';
+    (order.items || []).forEach(i => {
+      const line = ocEl('div', 'oc-item');
+      line.appendChild(ocEl('div', 'em', i.emoji || '🌾'));
+      const info = ocEl('div');
+      info.appendChild(ocEl('div', 'nm', i.name || 'Item'));
+      info.appendChild(ocEl('div', 'mt', 'Qty ' + i.qty + (i.unit ? ' · ₹' + Number(i.price) + '/' + i.unit : '')));
+      line.appendChild(info);
+      line.appendChild(ocEl('div', 'pr', '₹' + (Number(i.price) * Number(i.qty)).toFixed(2)));
+      itemsBox.appendChild(line);
     });
-  });
+
+    // Summary
+    const total = Number(order.total) || 0;
+    const subtotal = order.subtotal != null ? Number(order.subtotal)
+      : (order.items || []).reduce((s, i) => s + Number(i.price) * Number(i.qty), 0);
+    const discount = Number(order.discount) || 0;
+    const delivery = order.deliveryCharge != null ? Number(order.deliveryCharge) : Math.max(0, total - subtotal + discount);
+
+    document.getElementById('ocSubtotal').textContent = '₹' + subtotal.toFixed(2);
+    document.getElementById('ocDelivery').textContent = delivery === 0 ? 'FREE' : '₹' + delivery.toFixed(2);
+    if (discount > 0) {
+      document.getElementById('ocDiscountRow').style.display = '';
+      document.getElementById('ocDiscountLabel').textContent = order.promoCode ? 'Promo (' + order.promoCode + ')' : 'Promo discount';
+      document.getElementById('ocDiscount').textContent = '-₹' + discount.toFixed(2);
+    }
+    document.getElementById('ocTotal').textContent = '₹' + total.toFixed(2);
+
+    const labels = { cod: 'Pay on Delivery (Cash)', upi: 'UPI', netbanking: 'Net Banking' };
+    document.getElementById('ocPayment').textContent = labels[order.payment] || 'Pay on Delivery (Cash)';
+    if (!order.payment || order.payment === 'cod') {
+      const note = document.getElementById('ocPayNote');
+      note.textContent = 'Please keep ₹' + total.toFixed(2) + ' ready to pay in cash when your order arrives.';
+      note.style.display = 'block';
+    }
+
+    document.getElementById('ocPrintBtn').addEventListener('click', () => window.print());
+  }
 </script>
 </body>
 </html>
