@@ -4,6 +4,38 @@ const { requireAuth, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
 
+const MAX_IMAGE_CHARS = 7 * 1024 * 1024; // ~5 MB image once base64-encoded
+
+// Returns an error message string, or null when the product fields are fine.
+// With partial = true (edits), missing fields are allowed.
+function checkProductFields({ name, price, qty, unit, desc, image }, partial = false) {
+  if (!partial || name !== undefined) {
+    const n = String(name || "").trim();
+    if (n.length < 2 || n.length > 120) return "Product name must be between 2 and 120 characters.";
+  }
+  if (!partial || (price !== undefined && price !== null && price !== "")) {
+    const p = Number(price);
+    if (!Number.isFinite(p) || p <= 0) return "Price must be a number greater than zero.";
+    if (p > 100000) return "Price cannot be more than 1,00,000.";
+  }
+  if (!partial || (qty !== undefined && qty !== null && qty !== "")) {
+    const q = Number(qty);
+    if (!Number.isInteger(q) || q <= 0) return "Quantity must be a whole number greater than zero.";
+    if (q > 100000) return "Quantity cannot be more than 1,00,000.";
+  }
+  if (!partial && !String(unit || "").trim()) return "Please choose a unit (kg, dozen, etc.).";
+  if (desc !== undefined && desc !== null && String(desc).length > 1000) {
+    return "Description is too long (maximum 1000 characters).";
+  }
+  if (image) {
+    if (typeof image !== "string" || !/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(image)) {
+      return "Product image must be a JPG, PNG, WEBP or GIF file.";
+    }
+    if (image.length > MAX_IMAGE_CHARS) return "Image is too large. Please upload one under 5 MB.";
+  }
+  return null;
+}
+
 // Admin-only: fetch all products (active + inactive)
 router.get("/admin", requireAuth, requireRole(["admin"]), async (_req, res) => {
   try {
@@ -57,8 +89,9 @@ router.get("/mine", requireAuth, requireRole(["farmer", "admin"]), async (req, r
 router.post("/", requireAuth, requireRole(["farmer", "admin"]), async (req, res) => {
   try {
     const { name, category, price, qty, unit, emoji = "🌾", image = null, desc = "" } = req.body;
-    if (!name || !price || !qty || !unit) {
-      return res.status(400).json({ message: "name, price, qty, unit are required" });
+    const fieldError = checkProductFields({ name, price, qty, unit, desc, image });
+    if (fieldError) {
+      return res.status(400).json({ message: fieldError });
     }
 
     const [result] = await pool.query(
@@ -79,7 +112,8 @@ router.post("/", requireAuth, requireRole(["farmer", "admin"]), async (req, res)
       desc
     });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to create product", error: error.message });
+    console.error("[create product]", error.message);
+    return res.status(500).json({ message: "Could not save the product. Please try again." });
   }
 });
 
@@ -98,6 +132,11 @@ router.put("/:id", requireAuth, requireRole(["farmer", "admin"]), async (req, re
     const isOwner = Number(existingRows[0].seller_id) === Number(req.user.id);
     if (req.user.role !== "admin" && !isOwner) {
       return res.status(403).json({ message: "You can update only your own products" });
+    }
+
+    const fieldError = checkProductFields({ name, price, qty, unit, desc, image }, true);
+    if (fieldError) {
+      return res.status(400).json({ message: fieldError });
     }
 
     const priceNum =

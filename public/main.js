@@ -304,7 +304,14 @@ function showToast(message, type = 'info', duration = 3000) {
   const icons = { success: '✓', error: '✕', warning: '⚠', info: 'ℹ' };
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
-  toast.innerHTML = `<span>${icons[type] || 'ℹ'}</span><span>${message}</span>`;
+
+  const iconEl = document.createElement('span');
+  iconEl.textContent = icons[type] || 'ℹ';
+  const textEl = document.createElement('span');
+  textEl.textContent = message;
+  toast.appendChild(iconEl);
+  toast.appendChild(textEl);
+
   toastContainer.appendChild(toast);
   setTimeout(() => {
     toast.style.animation = 'slideUp 0.3s ease reverse';
@@ -407,32 +414,50 @@ function initImageUpload() {
   const preview     = document.querySelector('.upload-preview');
   if (!uploadInput) return;
 
+  // Guard: this function is called from more than one place, so only bind once.
+  if (uploadInput.dataset.bound === '1') return;
+  uploadInput.dataset.bound = '1';
+
+  const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+  const MAX_BYTES = 5 * 1024 * 1024; // 5MB (matches UI)
+
+  function resetUpload() {
+    uploadInput.value = '';
+    if (preview) { preview.style.display = 'none'; preview.src = ''; }
+    const uploadText = uploadBox && uploadBox.querySelector('p');
+    if (uploadText) uploadText.textContent = 'Click to upload or drag & drop';
+  }
+
   uploadBox && uploadBox.addEventListener('click', () => uploadInput.click());
 
   uploadInput.addEventListener('change', function () {
     if (!this.files || !this.files[0]) return;
     const file = this.files[0];
-    const MAX_BYTES = 5 * 1024 * 1024; // 5MB (matches UI)
-    if (!file.type.startsWith('image/')) {
-      showToast('Please select a valid image file', 'error');
+
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      showToast('Please choose a JPG, PNG, WEBP or GIF image.', 'error');
+      resetUpload();
       return;
     }
     if (file.size > MAX_BYTES) {
-      showToast('Image too large. Please upload up to 5MB.', 'error');
-      this.value = '';
-      if (preview) { preview.style.display = 'none'; preview.src = ''; }
-      const uploadText = uploadBox && uploadBox.querySelector('p');
-      if (uploadText) uploadText.textContent = 'Click to upload or drag & drop';
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      showToast('This image is ' + mb + ' MB. Please choose one under 5 MB.', 'error');
+      resetUpload();
       return;
     }
+
     const reader = new FileReader();
     reader.onload = e => {
       if (preview) {
         preview.src = e.target.result;
         preview.style.display = 'block';
       }
-      const uploadText = uploadBox.querySelector('p');
+      const uploadText = uploadBox && uploadBox.querySelector('p');
       if (uploadText) uploadText.textContent = '✓ ' + file.name;
+    };
+    reader.onerror = () => {
+      showToast('Could not read this image. Please try another file.', 'error');
+      resetUpload();
     };
     reader.readAsDataURL(file);
   });
@@ -450,11 +475,14 @@ function initImageUpload() {
       e.preventDefault();
       uploadBox.style.borderColor = '';
       const file = e.dataTransfer.files[0];
-      if (file && file.type.startsWith('image/')) {
+      if (!file) return;
+      if (ALLOWED_TYPES.includes(file.type)) {
         const dt = new DataTransfer();
         dt.items.add(file);
         uploadInput.files = dt.files;
         uploadInput.dispatchEvent(new Event('change'));
+      } else {
+        showToast('Only JPG, PNG, WEBP or GIF images can be uploaded.', 'error');
       }
     });
   }

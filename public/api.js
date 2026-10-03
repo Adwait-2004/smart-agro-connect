@@ -15,10 +15,14 @@ async function apiRequest(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+  } catch (_networkError) {
+    const err = new Error("Can't reach the server. Check your internet connection and try again.");
+    err.network = true;
+    throw err;
+  }
 
   let data = {};
   try {
@@ -28,10 +32,49 @@ async function apiRequest(path, options = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(data.message || "Request failed");
+    let message = data.message;
+    if (response.status === 413) {
+      message = "The data you sent is too large. If you added an image, try a smaller one (under 2 MB).";
+    } else if (response.status === 429) {
+      message = "Too many attempts. Please wait a minute and try again.";
+    } else if (response.status >= 500) {
+      message = "Something went wrong on our side. Please try again in a moment.";
+    } else if (!message) {
+      message = "Request failed. Please check your details and try again.";
+    }
+    const err = new Error(message);
+    err.status = response.status;
+    // Keep the server's raw message so session checks elsewhere keep working.
+    err.serverMessage = data.message || "";
+    err.sessionExpired =
+      response.status === 401 &&
+      /invalid or expired token|missing auth token/i.test(data.message || "");
+    throw err;
   }
 
   return data;
+}
+
+/**
+ * Show a friendly toast for any API error. If the login session expired,
+ * clear it and send the user to the login page (then back to where they were).
+ */
+function handleApiError(error, fallback) {
+  if (error && error.sessionExpired) {
+    localStorage.removeItem("sac_token");
+    sessionStorage.removeItem("sac_user");
+    if (typeof showToast === "function") {
+      showToast("Your session has expired. Please log in again.", "warning", 4000);
+    }
+    const here = window.location.pathname.split("/").pop() || "dashboard.html";
+    setTimeout(() => {
+      window.location.href = "login.html?next=" + encodeURIComponent(here);
+    }, 1200);
+    return;
+  }
+  if (typeof showToast === "function") {
+    showToast((error && error.message) || fallback || "Something went wrong.", "error", 4500);
+  }
 }
 
 const api = {

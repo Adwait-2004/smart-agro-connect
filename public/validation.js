@@ -15,6 +15,14 @@ function readSafeNext(defaultPath = "dashboard.html") {
   }
 }
 
+/** Remove spaces, dashes and a +91 / 0 prefix so "98765 43210" and "9876543210" are the same number. */
+function normalizePhone(value) {
+  let v = String(value || '').replace(/[\s-]/g, '');
+  if (/^\+91\d{10}$/.test(v)) v = v.slice(3);
+  else if (/^0\d{10}$/.test(v)) v = v.slice(1);
+  return v;
+}
+
 /* ── Field Validators ── */
 const Validators = {
   required(value) {
@@ -36,10 +44,25 @@ const Validators = {
   },
 
   phone(value) {
-    const clean = value.replace(/\s|-/g, '');
-    return /^[6-9]\d{9}$/.test(clean)
+    const clean = normalizePhone(value);
+    if (/[^\d]/.test(clean))     return 'Phone number can contain digits only (no letters or symbols).';
+    if (clean.length < 10)        return `Phone number is too short: you entered ${clean.length} digit${clean.length === 1 ? '' : 's'}, we need 10.`;
+    if (clean.length > 10)        return `Phone number is too long: you entered ${clean.length} digits, we need 10.`;
+    if (!/^[6-9]/.test(clean))    return 'Indian mobile numbers start with 6, 7, 8 or 9.';
+    return null;
+  },
+
+  personName(value) {
+    return /^[\p{L}][\p{L}\p{M}\s.'-]*$/u.test(value.trim())
       ? null
-      : 'Enter a valid 10-digit Indian mobile number.';
+      : 'Name can contain letters and spaces only (no numbers or symbols).';
+  },
+
+  maxValue(max, label = 'Value') {
+    return value => {
+      const n = parseFloat(value);
+      return isNaN(n) || n <= max ? null : `${label} cannot be more than ${max.toLocaleString('en-IN')}.`;
+    };
   },
 
   email(value) {
@@ -62,9 +85,11 @@ const Validators = {
   },
 
   integer(value) {
-    return /^\d+$/.test(value.trim()) && parseInt(value) > 0
+    const v = value.trim();
+    if (/^\d+\.\d+$/.test(v)) return 'Quantity must be a whole number (no decimals).';
+    return /^\d+$/.test(v) && parseInt(v, 10) > 0
       ? null
-      : 'Must be a positive whole number.';
+      : 'Enter a whole number greater than zero.';
   },
 
   password(value) {
@@ -73,10 +98,11 @@ const Validators = {
   },
 
   strongPassword(value) {
-    if (value.length < 8)           return 'Password must be at least 8 characters.';
-    if (!/[A-Z]/.test(value))       return 'Include at least one uppercase letter.';
-    if (!/[0-9]/.test(value))       return 'Include at least one number.';
-    return null;
+    const missing = [];
+    if (value.length < 8)     missing.push('8 or more characters');
+    if (!/[A-Z]/.test(value)) missing.push('an uppercase letter');
+    if (!/[0-9]/.test(value)) missing.push('a number');
+    return missing.length ? 'Password still needs: ' + missing.join(', ') + '.' : null;
   },
 
   match(targetId, label = 'Passwords') {
@@ -179,9 +205,9 @@ function initRegisterValidation() {
   }
 
   // Live validation
-  attachLiveValidation('regName',     [Validators.required, Validators.minLength(2)]);
+  attachLiveValidation('regName',     [Validators.required, Validators.minLength(2), Validators.maxLength(80), Validators.personName]);
   attachLiveValidation('regPhone',    [Validators.required, Validators.phone]);
-  attachLiveValidation('regLocation', [Validators.required, Validators.minLength(3)]);
+  attachLiveValidation('regLocation', [Validators.required, Validators.minLength(3), Validators.maxLength(150)]);
   attachLiveValidation('regPassword', [Validators.required, Validators.strongPassword]);
   attachLiveValidation('regConfirm',  [Validators.required, Validators.match('regPassword')]);
 
@@ -201,9 +227,9 @@ function initRegisterValidation() {
     if (termsErr) termsErr.classList.remove('show');
 
     const rules = [
-      { id: 'regName',     rules: [Validators.required, Validators.minLength(2)] },
+      { id: 'regName',     rules: [Validators.required, Validators.minLength(2), Validators.maxLength(80), Validators.personName] },
       { id: 'regPhone',    rules: [Validators.required, Validators.phone] },
-      { id: 'regLocation', rules: [Validators.required, Validators.minLength(3)] },
+      { id: 'regLocation', rules: [Validators.required, Validators.minLength(3), Validators.maxLength(150)] },
       { id: 'regPassword', rules: [Validators.required, Validators.strongPassword] },
       { id: 'regConfirm',  rules: [Validators.required, Validators.match('regPassword')] },
     ];
@@ -216,10 +242,14 @@ function initRegisterValidation() {
     const role = document.getElementById('roleInput')?.value || 'consumer';
     const user = {
       name:     document.getElementById('regName').value.trim(),
-      phone:    document.getElementById('regPhone').value.trim(),
+      phone:    normalizePhone(document.getElementById('regPhone').value),
       location: document.getElementById('regLocation').value.trim(),
       role,
     };
+
+    const regBtn = form.querySelector('[type="submit"]');
+    const regBtnText = regBtn ? regBtn.textContent : '';
+    if (regBtn) { regBtn.disabled = true; regBtn.textContent = 'Creating account…'; }
 
     try {
       if (typeof api !== 'undefined') {
@@ -237,7 +267,11 @@ function initRegisterValidation() {
         window.location.href = readSafeNext('dashboard.html');
       }, 1000);
     } catch (error) {
-      showToast(error.message || 'Registration failed.', 'error');
+      if (regBtn) { regBtn.disabled = false; regBtn.textContent = regBtnText; }
+      if (error && error.status === 409) {
+        showFieldError(document.getElementById('regPhone'), 'This number is already registered. Try logging in instead.');
+      }
+      handleApiError(error, 'Registration failed. Please try again.');
     }
   });
 }
@@ -253,20 +287,20 @@ function initLoginValidation() {
       phoneInput.value = (phoneInput.value || '').replace(/\D/g, '').slice(0, 10);
     };
     phoneInput.addEventListener('input', sanitizePhone);
-    phoneInput.addEventListener('paste', () => setTimeout(sanitizePhone, 0));
+    // Pasting (Ctrl+V) is handled by initPasteCleanup(), which understands +91 / spaces.
     // Clean browser autofill artifacts when field gains focus.
     phoneInput.addEventListener('focus', sanitizePhone);
     sanitizePhone();
   }
 
   attachLiveValidation('loginPhone',    [Validators.required, Validators.phone]);
-  attachLiveValidation('loginPassword', [Validators.required, Validators.minLength(8)]);
+  attachLiveValidation('loginPassword', [Validators.required]);
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     const rules = [
       { id: 'loginPhone',    rules: [Validators.required, Validators.phone] },
-      { id: 'loginPassword', rules: [Validators.required, Validators.minLength(8)] },
+      { id: 'loginPassword', rules: [Validators.required] },
     ];
     if (!validateForm(rules)) {
       showToast('Please enter valid credentials.', 'error');
@@ -274,10 +308,13 @@ function initLoginValidation() {
     }
 
     const role = document.getElementById('roleInput')?.value || 'consumer';
+    const loginBtn = form.querySelector('[type="submit"]');
+    const loginBtnText = loginBtn ? loginBtn.textContent : '';
+    if (loginBtn) { loginBtn.disabled = true; loginBtn.textContent = 'Signing in…'; }
     try {
       if (typeof api !== 'undefined') {
         const data = await api.login({
-          phone: document.getElementById('loginPhone').value.trim(),
+          phone: normalizePhone(document.getElementById('loginPhone').value),
           password: document.getElementById('loginPassword').value,
           role
         });
@@ -296,7 +333,8 @@ function initLoginValidation() {
         window.location.href = readSafeNext('dashboard.html');
       }, 900);
     } catch (error) {
-      showToast(error.message || 'Login failed.', 'error');
+      if (loginBtn) { loginBtn.disabled = false; loginBtn.textContent = loginBtnText; }
+      handleApiError(error, 'Login failed. Please try again.');
     }
   });
 }
@@ -315,18 +353,22 @@ function initAddProductValidation() {
     });
   }
 
-  attachLiveValidation('cropName',    [Validators.required, Validators.minLength(2)]);
-  attachLiveValidation('cropPrice',   [Validators.required, Validators.positiveNumber]);
-  attachLiveValidation('cropQty',     [Validators.required, Validators.integer]);
-  attachLiveValidation('cropDesc',    [Validators.required, Validators.minLength(10)]);
+  const priceRules = [Validators.required, Validators.positiveNumber, Validators.maxValue(100000, 'Price')];
+  const qtyRules   = [Validators.required, Validators.integer, Validators.maxValue(100000, 'Quantity')];
+  const nameRules  = [Validators.required, Validators.minLength(2), Validators.maxLength(120)];
+  const descRules  = [Validators.required, Validators.minLength(10), Validators.maxLength(1000)];
+  attachLiveValidation('cropName',    nameRules);
+  attachLiveValidation('cropPrice',   priceRules);
+  attachLiveValidation('cropQty',     qtyRules);
+  attachLiveValidation('cropDesc',    descRules);
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     const rules = [
-      { id: 'cropName',  rules: [Validators.required, Validators.minLength(2)] },
-      { id: 'cropPrice', rules: [Validators.required, Validators.positiveNumber] },
-      { id: 'cropQty',   rules: [Validators.required, Validators.integer] },
-      { id: 'cropDesc',  rules: [Validators.required, Validators.minLength(10)] },
+      { id: 'cropName',  rules: nameRules },
+      { id: 'cropPrice', rules: priceRules },
+      { id: 'cropQty',   rules: qtyRules },
+      { id: 'cropDesc',  rules: descRules },
     ];
     if (!validateForm(rules)) {
       showToast('Please correct the highlighted fields.', 'error');
@@ -426,7 +468,7 @@ function initAddProductValidation() {
     } catch (error) {
       submitBtn.textContent = origText;
       submitBtn.disabled = false;
-      showToast(error.message || 'Could not save product.', 'error');
+      handleApiError(error, 'Could not save the product. Please try again.');
     }
   });
 }
@@ -436,17 +478,17 @@ function initCheckoutValidation() {
   const form = document.getElementById('checkoutForm');
   if (!form) return;
 
-  attachLiveValidation('deliveryName',    [Validators.required, Validators.minLength(2)]);
+  attachLiveValidation('deliveryName',    [Validators.required, Validators.minLength(2), Validators.maxLength(100), Validators.personName]);
   attachLiveValidation('deliveryPhone',   [Validators.required, Validators.phone]);
-  attachLiveValidation('deliveryAddress', [Validators.required, Validators.minLength(10)]);
+  attachLiveValidation('deliveryAddress', [Validators.required, Validators.minLength(10), Validators.maxLength(300)]);
   attachLiveValidation('deliveryPincode', [Validators.required, Validators.pincode]);
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     const rules = [
-      { id: 'deliveryName',    rules: [Validators.required, Validators.minLength(2)] },
+      { id: 'deliveryName',    rules: [Validators.required, Validators.minLength(2), Validators.maxLength(100), Validators.personName] },
       { id: 'deliveryPhone',   rules: [Validators.required, Validators.phone] },
-      { id: 'deliveryAddress', rules: [Validators.required, Validators.minLength(10)] },
+      { id: 'deliveryAddress', rules: [Validators.required, Validators.minLength(10), Validators.maxLength(300)] },
       { id: 'deliveryPincode', rules: [Validators.required, Validators.pincode] },
     ];
     if (!validateForm(rules)) {
@@ -457,6 +499,17 @@ function initCheckoutValidation() {
       showToast('Your cart is empty!', 'warning');
       return;
     }
+
+    // An order can only be saved for a logged-in user. Never show a fake "Order placed!".
+    if (!localStorage.getItem('sac_token')) {
+      showToast('Please log in to place your order. Your cart will be kept.', 'warning', 4500);
+      setTimeout(() => { window.location.href = 'login.html?next=order.html'; }, 1200);
+      return;
+    }
+
+    const orderBtn = form.querySelector('[type="submit"]');
+    const orderBtnText = orderBtn ? orderBtn.textContent : '';
+    if (orderBtn) { orderBtn.disabled = true; orderBtn.textContent = 'Placing order…'; }
 
     try {
       let order = null;
@@ -471,7 +524,7 @@ function initCheckoutValidation() {
           promo: promo ? { code: promo.code, discountPercent } : null,
           delivery: {
             name: document.getElementById('deliveryName').value.trim(),
-            phone: document.getElementById('deliveryPhone').value.trim(),
+            phone: normalizePhone(document.getElementById('deliveryPhone').value),
             address: document.getElementById('deliveryAddress').value.trim(),
             pincode: document.getElementById('deliveryPincode').value.trim(),
           }
@@ -494,7 +547,8 @@ function initCheckoutValidation() {
       showToast('Order placed! Redirecting…', 'success');
       setTimeout(() => window.location.href = 'order.html', 900);
     } catch (error) {
-      showToast(error.message || 'Failed to place order.', 'error');
+      if (orderBtn) { orderBtn.disabled = false; orderBtn.textContent = orderBtnText; }
+      handleApiError(error, 'Could not place your order. Please try again.');
     }
   });
 }
@@ -529,6 +583,37 @@ function initAdminLoginValidation() {
   });
 }
 
+/* ── Clean up pasted (Ctrl+V) phone numbers and pincodes ── */
+function initPasteCleanup() {
+  const clean = {
+    // "+91 98765 43210", "098765-43210", "98765 43210" all become 9876543210
+    phone:   t => normalizePhone(t).replace(/\D/g, '').slice(0, 10),
+    pincode: t => String(t).replace(/\D/g, '').slice(0, 6),
+  };
+  const map = {
+    loginPhone: 'phone', regPhone: 'phone', deliveryPhone: 'phone',
+    deliveryPincode: 'pincode',
+  };
+  Object.keys(map).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el || el.dataset.pasteBound === '1') return;
+    el.dataset.pasteBound = '1';
+    // The browser's maxlength would cut "+91 98765 43210" before we can clean it.
+    el.removeAttribute('maxlength');
+    el.addEventListener('paste', e => {
+      const text = (e.clipboardData || window.clipboardData).getData('text');
+      e.preventDefault();
+      el.value = clean[map[id]](text);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    // Typing is still limited to the right length.
+    const max = map[id] === 'phone' ? 10 : 6;
+    el.addEventListener('input', () => {
+      if (el.value.length > max && !/[+\s-]/.test(el.value)) el.value = el.value.slice(0, max);
+    });
+  });
+}
+
 /* ── Auto-init on DOM ready ── */
 document.addEventListener('DOMContentLoaded', function () {
   initRegisterValidation();
@@ -536,6 +621,7 @@ document.addEventListener('DOMContentLoaded', function () {
   initAddProductValidation();
   initCheckoutValidation();
   initAdminLoginValidation();
+  initPasteCleanup();
   if (typeof initPasswordToggle === 'function') initPasswordToggle();
   if (typeof initRoleToggle === 'function')     initRoleToggle();
   if (typeof initImageUpload === 'function')    initImageUpload();

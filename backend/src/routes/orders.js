@@ -140,26 +140,110 @@ router.patch("/:orderCode/status", requireAuth, requireRole(["farmer", "admin"])
   }
 });
 
+class OrderError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function normalizePhone(value) {
+  let v = String(value || "").replace(/[\s-]/g, "");
+  if (/^\+91\d{10}$/.test(v)) v = v.slice(3);
+  else if (/^0\d{10}$/.test(v)) v = v.slice(1);
+  return v;
+}
+
+const PAYMENT_METHODS = ["cod", "upi", "netbanking"];
+
 router.post("/", requireAuth, async (req, res) => {
+  const { items, delivery, payment = "cod", promo = null } = req.body || {};
+
+  // ---- 1. Check what the customer typed (no database needed yet) ----
+  if (!Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({ message: "Your cart is empty. Add some products first." });
+  }
+  if (items.length > 50) {
+    return res.status(400).json({ message: "Too many different items in one order (maximum 50)." });
+  }
+  if (!delivery || typeof delivery !== "object") {
+    return res.status(400).json({ message: "Please enter your delivery details." });
+  }
+  const dName = String(delivery.name || "").trim();
+  const dPhone = normalizePhone(delivery.phone);
+  const dAddress = String(delivery.address || "").trim();
+  const dPincode = String(delivery.pincode || "").trim();
+  if (dName.length < 2 || dName.length > 100) {
+    return res.status(400).json({ message: "Delivery name must be between 2 and 100 characters." });
+  }
+  if (!/^[6-9]\d{9}$/.test(dPhone)) {
+    return res.status(400).json({ message: "Enter a valid 10-digit delivery phone number." });
+  }
+  if (dAddress.length < 10 || dAddress.length > 300) {
+    return res.status(400).json({ message: "Please enter a full delivery address (10 to 300 characters)." });
+  }
+  if (!/^\d{6}$/.test(dPincode)) {
+    return res.status(400).json({ message: "Enter a valid 6-digit pincode." });
+  }
+  if (!PAYMENT_METHODS.includes(String(payment))) {
+    return res.status(400).json({ message: "Please choose a valid payment method." });
+  }
+
   const connection = await pool.getConnection();
   try {
-    const { items, delivery, payment = "cod", promo = null } = req.body;
-    if (!Array.isArray(items) || items.length === 0 || !delivery) {
-      connection.release();
-      return res.status(400).json({ message: "Items and delivery details are required" });
+    await connection.beginTransaction();
+
+    // ---- 2. Re-check every item against the database (never trust prices from the browser) ----
+    const lines = [];
+    let subtotal = 0;
+    for (const item of items) {
+      const productId = Number(item && item.id);
+      const wantQty = Number(item && item.qty);
+      if (!Number.isInteger(productId) || productId <= 0) {
+        throw new OrderError("One of the items in your cart is no longer valid. Please remove it and try again.");
+      }
+      if (!Number.isInteger(wantQty) || wantQty <= 0) {
+        throw new OrderError("Item quantity must be a whole number of at least 1.");
+      }
+      const [rows] = await connection.query(
+        "SELECT id, name, price, qty, unit, emoji, is_active FROM products WHERE id = ? FOR UPDATE",
+        [productId]
+      );
+      const product = rows[0];
+      if (!product || !product.is_active) {
+        throw new OrderError(`"${(item && item.name) || "A product"}" is no longer available. Please remove it from your cart.`);
+      }
+      if (Number(product.qty) < wantQty) {
+        throw new OrderError(
+          Number(product.qty) <= 0
+            ? `Sorry, "${product.name}" is out of stock.`
+            : `Only ${product.qty} ${product.unit} of "${product.name}" available, but you asked for ${wantQty}. Please reduce the quantity.`
+        );
+      }
+      const price = Number(product.price);
+      subtotal += price * wantQty;
+      lines.push({ product, qty: wantQty, price });
     }
 
-    const subtotal = items.reduce((sum, item) => sum + Number(item.price) * Number(item.qty), 0);
-    const promoDiscountPercent = promo ? Number(promo.discountPercent) : 0;
-    const discount = Number.isFinite(promoDiscountPercent) && promoDiscountPercent > 0
-      ? Math.floor(subtotal * (promoDiscountPercent / 100))
-      : 0;
+    // ---- 3. Promo code is looked up on the server too ----
+    let discount = 0;
+    if (promo && promo.code) {
+      const code = String(promo.code).trim().toUpperCase();
+      const [promoRows] = await connection.query(
+        "SELECT discount_percent FROM promo_codes WHERE code = ? AND is_active = 1 LIMIT 1",
+        [code]
+      );
+      if (!promoRows.length) {
+        throw new OrderError(`Promo code "${code}" is not valid any more. Remove it and try again.`);
+      }
+      discount = Math.floor(subtotal * (Number(promoRows[0].discount_percent) / 100));
+    }
+
     const deliveryCharge = subtotal >= 500 ? 0 : 40;
     const total = subtotal - discount + deliveryCharge;
     const orderId = generateOrderId();
     const hasStatusColumn = await hasOrdersStatusColumn();
 
-    await connection.beginTransaction();
     const orderInsertSql = hasStatusColumn
       ? `INSERT INTO orders
           (order_code, user_id, customer_name, phone, address, pincode, payment_method, subtotal, delivery_charge, total, status)
@@ -168,48 +252,38 @@ router.post("/", requireAuth, async (req, res) => {
           (order_code, user_id, customer_name, phone, address, pincode, payment_method, subtotal, delivery_charge, total)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
     const [orderResult] = await connection.query(orderInsertSql, [
-      orderId,
-      req.user.id,
-      delivery.name,
-      delivery.phone,
-      delivery.address,
-      delivery.pincode,
-      payment,
-      subtotal,
-      deliveryCharge,
-      total
+      orderId, req.user.id, dName, dPhone, dAddress, dPincode,
+      String(payment), subtotal, deliveryCharge, total
     ]);
 
-    for (const item of items) {
+    for (const line of lines) {
       await connection.query(
         "INSERT INTO order_items (order_id, product_id, product_name, price, qty, unit, emoji) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        [
-          orderResult.insertId,
-          item.id || null,
-          item.name,
-          Number(item.price),
-          Number(item.qty),
-          item.unit || "kg",
-          item.emoji || "🌾"
-        ]
+        [orderResult.insertId, line.product.id, line.product.name, line.price, line.qty, line.product.unit || "kg", line.product.emoji || "🌾"]
       );
+      // Reduce stock so the same produce cannot be sold twice.
+      await connection.query("UPDATE products SET qty = qty - ? WHERE id = ?", [line.qty, line.product.id]);
     }
 
     await connection.commit();
-    connection.release();
     return res.status(201).json({
       id: orderId,
       subtotal,
       discount,
       deliveryCharge,
       total,
-      items,
+      items: lines.map(l => ({ id: l.product.id, name: l.product.name, price: l.price, qty: l.qty, unit: l.product.unit })),
       status: "pending"
     });
   } catch (error) {
-    await connection.rollback();
+    try { await connection.rollback(); } catch (_e) { /* ignore */ }
+    if (error instanceof OrderError) {
+      return res.status(error.status).json({ message: error.message });
+    }
+    console.error("[place order]", error.message);
+    return res.status(500).json({ message: "We could not place your order. Please try again." });
+  } finally {
     connection.release();
-    return res.status(500).json({ message: "Failed to place order", error: error.message });
   }
 });
 
