@@ -253,11 +253,19 @@ p  { font-size: 1rem; color: var(--text-mid); }
 
 .hamburger {
   display: none; flex-direction: column; gap: 5px;
-  cursor: pointer; padding: 6px;
+  cursor: pointer; padding: 9px 8px;
+  background: rgba(233, 180, 76, 0.12);
+  border: 1px solid rgba(233, 180, 76, 0.45);
+  border-radius: 10px;
+  transition: var(--transition);
+}
+.hamburger:hover {
+  background: rgba(233, 180, 76, 0.22);
+  border-color: var(--gold);
 }
 .hamburger span {
-  display: block; width: 24px; height: 2px;
-  background: var(--white); border-radius: 2px;
+  display: block; width: 22px; height: 2.5px;
+  background: var(--gold); border-radius: 2px;
   transition: var(--transition);
 }
 
