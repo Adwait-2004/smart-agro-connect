@@ -1013,6 +1013,7 @@ input::-webkit-credentials-auto-fill-button { visibility: hidden; display: none 
 /* ── Avoid navbar flicker ── */
 .nav-pending .nav-links,
 .nav-pending .nav-actions .btn,
+.nav-pending .cart-badge .badge,
 .nav-pending .mobile-menu {
   visibility: hidden;
   animation: navFailsafe 0s linear 2s forwards;
