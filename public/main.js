@@ -5,7 +5,7 @@
 
 /* ── Hamburger / Mobile Menu ── */
 document.addEventListener('DOMContentLoaded', async function () {
-  await syncAuthSession();
+  // 1. Draw the correct navbar right away from the saved session.
   renderNavbarAuthLinks();
   initNavbar();
   initNavbarAuthUI();
@@ -14,6 +14,15 @@ document.addEventListener('DOMContentLoaded', async function () {
   initToasts();
   initModals();
   highlightActiveNav();
+  document.documentElement.classList.remove('nav-pending');
+
+  // 2. Check with the server in the background; redraw only if something changed.
+  const before = JSON.stringify(getCurrentUser());
+  await syncAuthSession();
+  if (JSON.stringify(getCurrentUser()) !== before) {
+    renderNavbarAuthLinks();
+    highlightActiveNav();
+  }
 });
 
 function initNavbar() {
@@ -49,7 +58,7 @@ function initNavbar() {
   });
 }
 
-/** Sync sessionStorage user from JWT via GET /auth/user */
+/** Sync sessionStorage user from JWT via GET /auth/user **/
 async function syncAuthSession() {
   const token = localStorage.getItem('sac_token');
   if (!token) return null;
@@ -62,10 +71,13 @@ async function syncAuthSession() {
     // Keep local session on transient/network errors so navbar does not flicker to guest links.
     // Only clear auth when backend explicitly says token is invalid/expired.
     const message = String((err && err.message) || '').toLowerCase();
-    const isAuthFailure = message.includes('invalid or expired token') || message.includes('missing auth token');
+    const isAuthFailure =
+      (err && err.sessionExpired) ||
+      message.includes('invalid or expired token') ||
+      message.includes('missing auth token');
     if (isAuthFailure) {
       localStorage.removeItem('sac_token');
-      sessionStorage.removeItem('sac_user');
+      clearCurrentUser();
       return null;
     }
     return getCurrentUser();
@@ -557,12 +569,26 @@ function generateOrderId() {
 
 /* ── LocalStorage User Session ── */
 function getCurrentUser() {
-  try { return JSON.parse(sessionStorage.getItem('sac_user') || 'null'); }
-  catch { return null; }
+  try {
+    const fromTab = sessionStorage.getItem('sac_user');
+    if (fromTab) return JSON.parse(fromTab);
+    // New tab / reopened browser: reuse the saved copy so the navbar is right on first paint.
+    if (localStorage.getItem('sac_token')) {
+      return JSON.parse(localStorage.getItem('sac_user_cache') || 'null');
+    }
+    return null;
+  } catch { return null; }
 }
 
 function setCurrentUser(user) {
-  sessionStorage.setItem('sac_user', JSON.stringify(user));
+  const json = JSON.stringify(user);
+  sessionStorage.setItem('sac_user', json);
+  try { localStorage.setItem('sac_user_cache', json); } catch (_e) { /* storage full: fine */ }
+}
+
+function clearCurrentUser() {
+  sessionStorage.removeItem('sac_user');
+  try { localStorage.removeItem('sac_user_cache'); } catch (_e) { /* ignore */ }
 }
 
 function getProductImageMap() {
@@ -594,7 +620,7 @@ async function logoutUser() {
   } catch (_e) {
     /* still clear client session */
   }
-  sessionStorage.removeItem('sac_user');
+  clearCurrentUser();
   localStorage.removeItem('sac_token');
   showToast('You have been logged out.', 'info');
   setTimeout(() => { window.location.href = 'index.html'; }, 800);

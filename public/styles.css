@@ -1010,3 +1010,11 @@ input::-webkit-credentials-auto-fill-button { visibility: hidden; display: none 
   .products-grid { gap: 8px; }
   .products-grid .product-card .crop-name { font-size: 0.88rem; }
 }
+/* ── Avoid navbar flicker ── */
+.nav-pending .nav-links,
+.nav-pending .nav-actions .btn,
+.nav-pending .mobile-menu {
+  visibility: hidden;
+  animation: navFailsafe 0s linear 2s forwards;
+}
+@keyframes navFailsafe { to { visibility: visible; } }

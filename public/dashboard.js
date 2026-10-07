@@ -69,8 +69,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const allowedRoles = new Set(["consumer", "farmer", "admin"]);
   if (!allowedRoles.has(role)) {
     showToast("Invalid account role. Please sign in again.", "error");
-    sessionStorage.removeItem("sac_user");
-    localStorage.removeItem("sac_token");
+   sessionStorage.removeItem("sac_user");
+   localStorage.removeItem("sac_user_cache");
+   localStorage.removeItem("sac_token");
     setTimeout(() => {
       window.location.replace("login.html?next=" + encodeURIComponent("dashboard.html"));
     }, 600);

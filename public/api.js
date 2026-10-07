@@ -63,6 +63,7 @@ function handleApiError(error, fallback) {
   if (error && error.sessionExpired) {
     localStorage.removeItem("sac_token");
     sessionStorage.removeItem("sac_user");
+    localStorage.removeItem("sac_user_cache");
     if (typeof showToast === "function") {
       showToast("Your session has expired. Please log in again.", "warning", 4000);
     }
