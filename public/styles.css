@@ -1016,6 +1016,6 @@ input::-webkit-credentials-auto-fill-button { visibility: hidden; display: none 
 .nav-pending .cart-badge .badge,
 .nav-pending .mobile-menu {
   visibility: hidden;
-  animation: navFailsafe 0s linear 2s forwards;
+  animation: navFailsafe 0s linear 3s forwards;
 }
 @keyframes navFailsafe { to { visibility: visible; } }
