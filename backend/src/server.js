@@ -5,6 +5,7 @@ require("dotenv").config();
 
 const { getJwtSecret, isProduction } = require("./config");
 const { initDb } = require("./initDb");
+const { syncOrderProgress } = require("./tracking");
 
 const authRoutes = require("./routes/auth");
 const userRoutes = require("./routes/users");
@@ -73,8 +74,15 @@ app.listen(port, () => {
   console.log(
     `Smart Agro Connect listening on port ${port} (${isProduction ? "production" : "development"})`
   );
-  initDb().catch((error) => {
-    console.error("[fatal] Database initialisation failed:", error.message);
-    process.exit(1);
-  });
+  initDb()
+    .then(() => {
+      // Simulated tracking: move orders to their next phase once it is due.
+      const tick = () => syncOrderProgress().catch((e) => console.error("[tracking sync]", e.message));
+      tick();
+      setInterval(tick, 60 * 1000).unref();
+    })
+    .catch((error) => {
+      console.error("[fatal] Database initialisation failed:", error.message);
+      process.exit(1);
+    });
 });

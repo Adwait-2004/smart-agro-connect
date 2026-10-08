@@ -34,7 +34,7 @@
     <!-- Consumer -->
     <section data-role-panel="consumer" class="card" style="padding:24px;display:none;">
       <h2 class="mb-16">📦 Your orders</h2>
-      <p class="mb-16" style="color:var(--text-mid);font-size:0.92rem;">Placed orders and current status.</p>
+      <p class="mb-16" style="color:var(--text-mid);font-size:0.92rem;">Placed orders and live delivery status — we deliver within 24 hours, and your status updates here automatically.</p>
       <div style="overflow-x:auto;">
         <table class="data-table" id="consumerOrdersTable">
           <thead>
@@ -44,6 +44,7 @@
               <th>Total</th>
               <th>Status</th>
               <th>Date</th>
+              <th>Tracking</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -106,7 +107,7 @@
         <div style="overflow-x:auto;">
           <table class="data-table" id="adminOrdersTable">
             <thead>
-              <tr><th>Code</th><th>Customer</th><th>Products</th><th>Total</th><th>Status</th><th>Date</th></tr>
+              <tr><th>Code</th><th>Customer</th><th>Products</th><th>Total</th><th>Status</th><th>Date</th><th>Tracking</th></tr>
             </thead>
             <tbody></tbody>
           </table>
@@ -153,6 +154,7 @@
 
 <script src="api.js"></script>
 <script src="main.js"></script>
+<script src="order-tracking.js"></script>
 <script src="dashboard.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@ const { requireAuth, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
 
-const ORDER_STATUSES = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
+const { ORDER_STATUSES, recordEvent, syncOrderProgress, getTracking } = require("../tracking");
 let hasOrdersStatusColumnCache = null;
 
 async function hasOrdersStatusColumn() {
@@ -37,6 +37,8 @@ function generateOrderId() {
 
 router.get("/", requireAuth, async (req, res) => {
   try {
+    // Bring simulated tracking up to date so every dashboard sees the same status.
+    await syncOrderProgress().catch((e) => console.error("[tracking sync]", e.message));
     const role = req.user.role;
     const uid = Number(req.user.id);
     const hasStatusColumn = await hasOrdersStatusColumn();
@@ -100,6 +102,36 @@ router.get("/", requireAuth, async (req, res) => {
   }
 });
 
+// Can this user see this order? (owner, a farmer whose product is in it, or admin)
+async function canViewOrder(user, orderRow) {
+  if (user.role === "admin") return true;
+  if (user.role === "farmer") {
+    const [inv] = await pool.query(
+      `SELECT 1 FROM order_items oi
+       JOIN products p ON p.id = oi.product_id AND p.seller_id = ?
+       WHERE oi.order_id = ? LIMIT 1`,
+      [Number(user.id), orderRow.id]
+    );
+    return inv.length > 0;
+  }
+  return Number(orderRow.user_id) === Number(user.id);
+}
+
+router.get("/:orderCode/tracking", requireAuth, async (req, res) => {
+  try {
+    const [found] = await pool.query("SELECT id, user_id FROM orders WHERE order_code = ?", [req.params.orderCode]);
+    if (!found.length) return res.status(404).json({ message: "Order not found" });
+    if (!(await canViewOrder(req.user, found[0]))) {
+      return res.status(403).json({ message: "You can only track your own orders" });
+    }
+    await syncOrderProgress().catch((e) => console.error("[tracking sync]", e.message));
+    return res.json(await getTracking(found[0].id));
+  } catch (error) {
+    console.error("[tracking]", error.message);
+    return res.status(500).json({ message: "Could not load tracking details" });
+  }
+});
+
 router.patch("/:orderCode/status", requireAuth, requireRole(["farmer", "admin"]), async (req, res) => {
   try {
     const { orderCode } = req.params;
@@ -127,6 +159,7 @@ router.patch("/:orderCode/status", requireAuth, requireRole(["farmer", "admin"])
     }
 
     await pool.query("UPDATE orders SET status = ? WHERE id = ?", [status, orderRow.id]);
+    await recordEvent(pool, orderRow.id, status, `Updated by ${req.user.role}`);
     const [rows] = await pool.query(
       `SELECT id, order_code, user_id, customer_name, phone, address, pincode,
               payment_method, subtotal, delivery_charge, total, created_at,
@@ -265,6 +298,7 @@ router.post("/", requireAuth, async (req, res) => {
       await connection.query("UPDATE products SET qty = qty - ? WHERE id = ?", [line.qty, line.product.id]);
     }
 
+    await recordEvent(connection, orderResult.insertId, "pending", "Order placed");
     await connection.commit();
     return res.status(201).json({
       id: orderId,

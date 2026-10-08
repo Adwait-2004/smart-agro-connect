@@ -145,6 +145,9 @@ const api = {
       body: JSON.stringify({ status })
     });
   },
+  getOrderTracking(orderCode) {
+    return apiRequest(`/orders/${encodeURIComponent(orderCode)}/tracking`);
+  },
   deleteOrder(orderCode) {
     return apiRequest(`/orders/${encodeURIComponent(orderCode)}`, { method: "DELETE" });
   },

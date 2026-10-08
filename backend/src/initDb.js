@@ -4,6 +4,7 @@
 const bcrypt = require("bcryptjs");
 const pool = require("./db");
 const { isProduction } = require("./config");
+const { ensureTrackingTable } = require("./tracking");
 
 const TABLES = [
   `CREATE TABLE IF NOT EXISTS users (
@@ -121,6 +122,7 @@ async function initDb({ retries = 10, delayMs = 3000 } = {}) {
     try {
       for (const sql of TABLES) await pool.query(sql);
       await ensureColumns();
+      await ensureTrackingTable();
       await ensureAdmin();
       console.log("[init] Database schema is ready.");
       return;

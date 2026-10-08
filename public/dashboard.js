@@ -1,6 +1,6 @@
 // Role-based dashboard: consumer orders, farmer products/orders, admin overview.
 
-const ORDER_STATUS_OPTIONS = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
+// Status list + labels live in tracking.js (TRACK_STATUS_OPTIONS, trackLabel, trackBadge).
 
 function escapeHtml(str) {
   return String(str)
@@ -101,13 +101,23 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 });
 
-async function loadConsumerDashboard() {
-  const tbody = document.querySelector("#consumerOrdersTable tbody");
-  if (!tbody) return;
-  tbody.innerHTML = "<tr><td colspan=\"5\">Loading…</td></tr>";
-  const orders = await api.getOrders();
+function trackButton(code) {
+  return `<button type="button" class="btn btn-outline btn-sm track-open" data-code="${encodeURIComponent(code)}">🚚 Track</button>`;
+}
+
+function bindTrackButtons(root) {
+  root.querySelectorAll(".track-open").forEach((btn) => {
+    btn.addEventListener("click", () => openTrackModal(decodeURIComponent(btn.getAttribute("data-code"))));
+  });
+}
+
+function announceStatusChanges(changes) {
+  changes.slice(0, 3).forEach((c) => showToast(`Order ${c.code}: ${trackLabel(c.status)}`, "success", 5000));
+}
+
+function renderConsumerOrders(tbody, orders) {
   if (!Array.isArray(orders) || orders.length === 0) {
-    tbody.innerHTML = "<tr><td colspan=\"5\">No orders yet. Visit the marketplace to shop.</td></tr>";
+    tbody.innerHTML = "<tr><td colspan=\"6\">No orders yet. Visit the marketplace to shop.</td></tr>";
     return;
   }
   tbody.innerHTML = orders
@@ -117,11 +127,25 @@ async function loadConsumerDashboard() {
         <td><code>${escapeHtml(o.order_code)}</code></td>
         <td style="max-width:240px;">${escapeHtml(o.products || "—")}</td>
         <td>${formatINR(o.total || 0)}</td>
-        <td><span class="badge-tag">${escapeHtml(String(o.status || "pending"))}</span></td>
+        <td>${trackBadge(o.status)}</td>
         <td>${formatDateShort(o.created_at)}</td>
+        <td>${trackButton(o.order_code)}</td>
       </tr>`
     )
     .join("");
+  bindTrackButtons(tbody);
+}
+
+async function loadConsumerDashboard() {
+  const tbody = document.querySelector("#consumerOrdersTable tbody");
+  if (!tbody) return;
+  tbody.innerHTML = "<tr><td colspan=\"6\">Loading…</td></tr>";
+  const orders = await api.getOrders();
+  renderConsumerOrders(tbody, orders);
+  startOrderPolling(() => api.getOrders(), (fresh, changes) => {
+    renderConsumerOrders(tbody, fresh);
+    announceStatusChanges(changes);
+  });
 }
 
 async function loadFarmerDashboard() {
@@ -152,51 +176,79 @@ async function loadFarmerDashboard() {
   }
 
   if (oBody) {
-    if (!Array.isArray(orders) || orders.length === 0) {
-      oBody.innerHTML = "<tr><td colspan=\"5\">No orders include your products yet.</td></tr>";
-      return;
-    }
-    oBody.innerHTML = orders
-      .map((o) => {
-        const code = escapeHtml(o.order_code);
-        const st = String(o.status || "pending");
-        const opts = ORDER_STATUS_OPTIONS.map(
-          (s) => `<option value="${s}"${s === st ? " selected" : ""}>${s}</option>`
-        ).join("");
-        return `
-        <tr data-order-code="${encodeURIComponent(o.order_code)}">
-          <td><code>${code}</code></td>
-          <td style="max-width:200px;">${escapeHtml(o.products || "—")}</td>
-          <td>${formatINR(o.total || 0)}</td>
-          <td><span class="farmer-status-label">${escapeHtml(st)}</span></td>
-          <td>
-            <select class="form-control farmer-status-select" style="max-width:140px;display:inline-block;">
-              ${opts}
-            </select>
-            <button type="button" class="btn btn-primary btn-sm farmer-save-status">Save</button>
-          </td>
-        </tr>`;
-      })
-      .join("");
-
-    oBody.querySelectorAll(".farmer-save-status").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const tr = btn.closest("tr");
-        const raw = tr && tr.getAttribute("data-order-code");
-        const orderCode = raw ? decodeURIComponent(raw) : "";
-        const sel = tr && tr.querySelector(".farmer-status-select");
-        if (!orderCode || !sel) return;
-        try {
-          await api.updateOrderStatus(orderCode, sel.value);
-          const lab = tr.querySelector(".farmer-status-label");
-          if (lab) lab.textContent = sel.value;
-          showToast("Order status updated.", "success");
-        } catch (e) {
-          showToast(e.message || "Update failed", "error");
-        }
-      });
+    renderFarmerOrders(oBody, orders);
+    startOrderPolling(() => api.getOrders(), (fresh, changes) => {
+      renderFarmerOrders(oBody, fresh);
+      announceStatusChanges(changes);
     });
   }
+}
+
+function renderFarmerOrders(oBody, orders) {
+  if (!Array.isArray(orders) || orders.length === 0) {
+    oBody.innerHTML = "<tr><td colspan=\"5\">No orders include your products yet.</td></tr>";
+    return;
+  }
+  oBody.innerHTML = orders
+    .map((o) => {
+      const code = escapeHtml(o.order_code);
+      const st = String(o.status || "pending");
+      const opts = TRACK_STATUS_OPTIONS.map(
+        (s) => `<option value="${s}"${s === st ? " selected" : ""}>${trackLabel(s)}</option>`
+      ).join("");
+      return `
+      <tr data-order-code="${encodeURIComponent(o.order_code)}">
+        <td><code>${code}</code></td>
+        <td style="max-width:200px;">${escapeHtml(o.products || "—")}</td>
+        <td>${formatINR(o.total || 0)}</td>
+        <td class="farmer-status-label">${trackBadge(st)}</td>
+        <td>
+          <select class="form-control farmer-status-select" style="max-width:150px;display:inline-block;">
+            ${opts}
+          </select>
+          <button type="button" class="btn btn-primary btn-sm farmer-save-status">Save</button>
+          ${trackButton(o.order_code)}
+        </td>
+      </tr>`;
+    })
+    .join("");
+  bindTrackButtons(oBody);
+
+  oBody.querySelectorAll(".farmer-save-status").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const tr = btn.closest("tr");
+      const raw = tr && tr.getAttribute("data-order-code");
+      const orderCode = raw ? decodeURIComponent(raw) : "";
+      const sel = tr && tr.querySelector(".farmer-status-select");
+      if (!orderCode || !sel) return;
+      try {
+        await api.updateOrderStatus(orderCode, sel.value);
+        const lab = tr.querySelector(".farmer-status-label");
+        if (lab) lab.innerHTML = trackBadge(sel.value);
+        showToast("Order status updated. The customer will see it right away.", "success");
+      } catch (e) {
+        showToast(e.message || "Update failed", "error");
+      }
+    });
+  });
+}
+
+function renderAdminOrders(oBody, orders) {
+  oBody.innerHTML = (Array.isArray(orders) ? orders : [])
+    .map(
+      (o) => `
+    <tr>
+      <td><code>${escapeHtml(o.order_code)}</code></td>
+      <td>${escapeHtml(o.customer_name || "")}</td>
+      <td style="max-width:200px;">${escapeHtml(o.products || "—")}</td>
+      <td>${formatINR(o.total || 0)}</td>
+      <td>${trackBadge(o.status)}</td>
+      <td>${formatDateShort(o.created_at)}</td>
+      <td>${trackButton(o.order_code)}</td>
+    </tr>`
+    )
+    .join("") || "<tr><td colspan=\"7\">No orders.</td></tr>";
+  bindTrackButtons(oBody);
 }
 
 async function loadAdminDashboard() {
@@ -210,7 +262,7 @@ async function loadAdminDashboard() {
   const pBody = document.querySelector("#adminProductsTable tbody");
 
   setTableLoading(uBody, 5);
-  setTableLoading(oBody, 6);
+  setTableLoading(oBody, 7);
   setTableLoading(promoBody, 6);
   setTableLoading(pBody, 5);
 
@@ -283,19 +335,8 @@ async function loadAdminDashboard() {
   }
 
   if (oBody) {
-    oBody.innerHTML = (Array.isArray(orders) ? orders : [])
-      .map(
-        (o) => `
-      <tr>
-        <td><code>${escapeHtml(o.order_code)}</code></td>
-        <td>${escapeHtml(o.customer_name || "")}</td>
-        <td style="max-width:200px;">${escapeHtml(o.products || "—")}</td>
-        <td>${formatINR(o.total || 0)}</td>
-        <td>${escapeHtml(String(o.status || "pending"))}</td>
-        <td>${formatDateShort(o.created_at)}</td>
-      </tr>`
-      )
-      .join("") || "<tr><td colspan=\"6\">No orders.</td></tr>";
+    renderAdminOrders(oBody, orders);
+    startOrderPolling(() => api.getOrders(), (fresh) => renderAdminOrders(oBody, fresh));
   }
 
   if (promoBody) {

@@ -1016,6 +1016,37 @@ input::-webkit-credentials-auto-fill-button { visibility: hidden; display: none 
 .nav-pending .cart-badge .badge,
 .nav-pending .mobile-menu {
   visibility: hidden;
-  animation: navFailsafe 0s linear 3s forwards;
+  animation: navFailsafe 0s linear 2s forwards;
 }
 @keyframes navFailsafe { to { visibility: visible; } }
+
+/* ── Order tracking ── */
+.track-modal { max-width: 520px; max-height: 90vh; overflow-y: auto; }
+.track-modal code { font-size: 0.8rem; background: var(--cream); padding: 2px 6px; border-radius: 4px; }
+.track-banner {
+  background: var(--green-wash); color: var(--green-dark); border: 1px solid var(--green-pale);
+  border-radius: var(--radius-md); padding: 12px 14px; font-size: 0.9rem; margin-bottom: 16px;
+}
+.track-banner-ok  { background: #d8f3dc; border-color: var(--success); }
+.track-banner-bad { background: #fdecea; color: var(--error); border-color: #f5c6cb; }
+.track-bar { height: 8px; background: var(--cream-dark); border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+.track-bar-fill { height: 100%; background: linear-gradient(90deg, var(--green-main), var(--green-light)); transition: width 0.6s ease; }
+.track-steps { list-style: none; margin: 0; padding: 0; }
+.track-step { display: flex; gap: 14px; position: relative; padding-bottom: 18px; color: var(--text-light); }
+.track-step:last-child { padding-bottom: 0; }
+.track-step::before {
+  content: ""; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; background: var(--cream-dark);
+}
+.track-step:last-child::before { display: none; }
+.track-step.done::before { background: var(--green-main); }
+.track-dot {
+  flex: 0 0 24px; height: 24px; border-radius: 50%; border: 2px solid var(--cream-dark); background: var(--white);
+  display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--white); z-index: 1;
+}
+.track-step.done .track-dot { background: var(--green-main); border-color: var(--green-main); }
+.track-step.current .track-dot { box-shadow: 0 0 0 5px var(--green-wash); }
+.track-step.done { color: var(--text-dark); }
+.track-step-label { font-weight: 700; font-size: 0.95rem; }
+.track-step-detail { font-size: 0.82rem; color: var(--text-light); }
+.track-step-time { font-size: 0.78rem; color: var(--green-mid); margin-top: 2px; }
+.track-foot { margin-top: 18px; font-size: 0.76rem; color: var(--text-light); text-align: center; }
