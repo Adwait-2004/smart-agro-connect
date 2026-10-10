@@ -14,6 +14,7 @@ const orderRoutes = require("./routes/orders");
 const promoRoutes = require("./routes/promos");
 const healthRoutes = require("./routes/health");
 const statsRoutes = require("./routes/stats");
+const paymentRoutes = require("./routes/payments");
 const { requireAuth } = require("./middleware/auth");
 
 // Fail fast on a missing/weak JWT secret in production.
@@ -45,6 +46,7 @@ app.use("/orders", orderRoutes);
 app.use("/promos", promoRoutes);
 app.use("/users", userRoutes);
 app.use("/stats", statsRoutes);
+app.use("/payments", paymentRoutes);
 
 app.post("/login", (req, res, next) => authRoutes(req, res, next));
 app.post("/register", (req, res, next) => authRoutes(req, res, next));
@@ -58,6 +60,7 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/promos", promoRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/stats", statsRoutes);
+app.use("/api/payments", paymentRoutes);
 
 // Serve ONLY the public/ folder (HTML, CSS, JS). Backend code, SQL dumps and
 // .env live outside it and can never be requested by URL.
@@ -77,7 +80,12 @@ app.listen(port, () => {
   initDb()
     .then(() => {
       // Simulated tracking: move orders to their next phase once it is due.
-      const tick = () => syncOrderProgress().catch((e) => console.error("[tracking sync]", e.message));
+      const tick = () =>
+        paymentRoutes
+          .expireUnpaidOrders()
+          .catch((e) => console.error("[expire unpaid]", e.message))
+          .then(() => syncOrderProgress())
+          .catch((e) => console.error("[tracking sync]", e.message));
       tick();
       setInterval(tick, 60 * 1000).unref();
     })

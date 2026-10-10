@@ -531,6 +531,21 @@ function initCheckoutValidation() {
         });
       }
 
+      // Online payment: open the (mock) payment window. Cash on delivery skips this.
+      let paymentRef = '';
+      if (order && order.paymentStatus === 'pending') {
+        if (typeof MockPay === 'undefined') throw new Error('Payment window failed to load. Please refresh and try again.');
+        const payResult = await MockPay.open({ orderCode: order.id, method: order.payment, amount: order.total });
+        if (!payResult.paid) {
+          // Customer closed the window: cancel the unpaid order (stock is restored); the cart is kept.
+          try { await api.cancelPayment(order.id); } catch (_e) { /* the server also expires unpaid orders */ }
+          if (orderBtn) { orderBtn.disabled = false; orderBtn.textContent = orderBtnText; }
+          showToast('Payment cancelled. Your cart is still saved.', 'warning', 4500);
+          return;
+        }
+        paymentRef = payResult.reference;
+      }
+
       // Save everything the confirmation page needs (it must be read BEFORE the cart is cleared).
       const cartNow = getCart();
       const savedItems = (order && Array.isArray(order.items) && order.items.length ? order.items : cartNow)
@@ -548,6 +563,7 @@ function initCheckoutValidation() {
         total: order?.total ?? (subtotal - discountAmount + (subtotal >= 500 ? 0 : 40)),
         promoCode: promo ? promo.code : '',
         payment: chosenPayment,
+        paymentRef,
         name: document.getElementById('deliveryName').value.trim(),
         phone: normalizePhone(document.getElementById('deliveryPhone').value),
         address: document.getElementById('deliveryAddress').value.trim(),

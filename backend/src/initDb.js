@@ -65,6 +65,20 @@ const TABLES = [
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     created_by INT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  ) CHARACTER SET utf8mb4`,
+  // Mock payment gateway attempts (no card numbers/CVV are ever stored).
+  `CREATE TABLE IF NOT EXISTS payments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    reference VARCHAR(30) NOT NULL UNIQUE,
+    method VARCHAR(30) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    status VARCHAR(16) NOT NULL,
+    detail VARCHAR(80) NULL,
+    failure_reason VARCHAR(255) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_payments_order (order_id),
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
   ) CHARACTER SET utf8mb4`
 ];
 
@@ -75,6 +89,12 @@ const LATE_COLUMNS = [
     table: "orders",
     column: "status",
     ddl: "ALTER TABLE orders ADD COLUMN status VARCHAR(32) NOT NULL DEFAULT 'pending'"
+  },
+  {
+    // cod | pending (waiting for online payment) | paid | failed
+    table: "orders",
+    column: "payment_status",
+    ddl: "ALTER TABLE orders ADD COLUMN payment_status VARCHAR(16) NOT NULL DEFAULT 'cod'"
   }
 ];
 

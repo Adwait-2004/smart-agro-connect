@@ -143,6 +143,14 @@
                 </div>
               </label>
               <label class="payment-option" style="display:flex;align-items:center;gap:12px;padding:14px;border:2px solid var(--cream-dark);border-radius:var(--radius-md);cursor:pointer;transition:var(--transition);">
+                <input type="radio" name="payment" value="card" style="accent-color:var(--green-main);" />
+                <span style="font-size:1.2rem;">💳</span>
+                <div>
+                  <div style="font-weight:600;font-size:0.9rem;">Credit / Debit Card</div>
+                  <div style="font-size:0.78rem;color:var(--text-light);">Visa, Mastercard, RuPay (test mode)</div>
+                </div>
+              </label>
+              <label class="payment-option" style="display:flex;align-items:center;gap:12px;padding:14px;border:2px solid var(--cream-dark);border-radius:var(--radius-md);cursor:pointer;transition:var(--transition);">
                 <input type="radio" name="payment" value="netbanking" style="accent-color:var(--green-main);" />
                 <span style="font-size:1.2rem;">🏦</span>
                 <div>
@@ -371,6 +379,7 @@
 
 <script src="api.js"></script>
 <script src="main.js"></script>
+<script src="mock-pay.js"></script>
 <script src="validation.js"></script>
 <script>
   // Plain-text helper: product names come from farmers, so never put them in innerHTML.
@@ -497,8 +506,13 @@
     }
     document.getElementById('ocTotal').textContent = '₹' + total.toFixed(2);
 
-    const labels = { cod: 'Pay on Delivery (Cash)', upi: 'UPI', netbanking: 'Net Banking' };
+    const labels = { cod: 'Pay on Delivery (Cash)', upi: 'UPI', card: 'Credit / Debit Card', netbanking: 'Net Banking' };
     document.getElementById('ocPayment').textContent = labels[order.payment] || 'Pay on Delivery (Cash)';
+    if (order.paymentRef) {
+      const paidNote = document.getElementById('ocPayNote');
+      paidNote.textContent = '✅ Paid ₹' + total.toFixed(2) + ' online (test payment). Reference: ' + order.paymentRef;
+      paidNote.style.display = 'block';
+    }
     if (!order.payment || order.payment === 'cod') {
       const note = document.getElementById('ocPayNote');
       note.textContent = 'Please keep ₹' + total.toFixed(2) + ' ready to pay in cash when your order arrives.';

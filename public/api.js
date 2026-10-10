@@ -148,6 +148,15 @@ const api = {
   getOrderTracking(orderCode) {
     return apiRequest(`/orders/${encodeURIComponent(orderCode)}/tracking`);
   },
+  payOrder(orderCode, details) {
+    return apiRequest(`/payments/${encodeURIComponent(orderCode)}/pay`, {
+      method: "POST",
+      body: JSON.stringify(details || {})
+    });
+  },
+  cancelPayment(orderCode) {
+    return apiRequest(`/payments/${encodeURIComponent(orderCode)}/cancel`, { method: "POST" });
+  },
   deleteOrder(orderCode) {
     return apiRequest(`/orders/${encodeURIComponent(orderCode)}`, { method: "DELETE" });
   },

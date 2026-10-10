@@ -45,7 +45,7 @@ router.get("/", requireAuth, async (req, res) => {
     const statusSelect = hasStatusColumn ? "COALESCE(o.status, 'pending') AS status" : "'pending' AS status";
     const orderGroupBy = `GROUP BY
       o.id, o.order_code, o.user_id, o.customer_name, o.phone, o.address, o.pincode,
-      o.payment_method, o.subtotal, o.delivery_charge, o.total, o.created_at${
+      o.payment_method, o.payment_status, o.subtotal, o.delivery_charge, o.total, o.created_at${
         hasStatusColumn ? ", o.status" : ""
       }`;
 
@@ -59,6 +59,7 @@ router.get("/", requireAuth, async (req, res) => {
           o.address,
           o.pincode,
           o.payment_method,
+          COALESCE(o.payment_status, 'cod') AS payment_status,
           o.subtotal,
           o.delivery_charge,
           o.total,
@@ -187,7 +188,7 @@ function normalizePhone(value) {
   return v;
 }
 
-const PAYMENT_METHODS = ["cod", "upi", "netbanking"];
+const PAYMENT_METHODS = ["cod", "upi", "card", "netbanking"];
 
 router.post("/", requireAuth, async (req, res) => {
   const { items, delivery, payment = "cod", promo = null } = req.body || {};
@@ -289,6 +290,10 @@ router.post("/", requireAuth, async (req, res) => {
       String(payment), subtotal, deliveryCharge, total
     ]);
 
+    // Online payments start as 'pending' until the (mock) gateway confirms them.
+    const paymentStatus = String(payment) === "cod" ? "cod" : "pending";
+    await connection.query("UPDATE orders SET payment_status = ? WHERE id = ?", [paymentStatus, orderResult.insertId]);
+
     for (const line of lines) {
       await connection.query(
         "INSERT INTO order_items (order_id, product_id, product_name, price, qty, unit, emoji) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -307,7 +312,9 @@ router.post("/", requireAuth, async (req, res) => {
       deliveryCharge,
       total,
       items: lines.map(l => ({ id: l.product.id, name: l.product.name, price: l.price, qty: l.qty, unit: l.product.unit })),
-      status: "pending"
+      status: "pending",
+      payment,
+      paymentStatus
     });
   } catch (error) {
     try { await connection.rollback(); } catch (_e) { /* ignore */ }

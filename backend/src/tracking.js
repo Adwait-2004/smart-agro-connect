@@ -63,7 +63,8 @@ async function syncOrderProgress() {
             UNIX_TIMESTAMP(created_at) AS created_unix,
             UNIX_TIMESTAMP(NOW()) AS now_unix
      FROM orders
-     WHERE COALESCE(status, 'pending') NOT IN ('delivered', 'cancelled')`
+     WHERE COALESCE(status, 'pending') NOT IN ('delivered', 'cancelled')
+       AND COALESCE(payment_status, 'cod') NOT IN ('pending', 'failed')`
   );
 
   for (const o of rows) {
